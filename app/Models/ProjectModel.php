@@ -722,6 +722,18 @@ class ProjectModel extends Model
                                     <i class="fa-solid fa-briefcase header p-1"></i>
                                     <span>Perintah Kerja</span>
                                 </div>
+                                <div class="icon-project text-nowrap '.$notif['opname'].'" data-id="'.$row->ProjectId.'" data-menu="opname">
+                                    <i class="fa-solid fa-clipboard-check header p-1"></i>
+                                    <span>Opname</span>
+                                </div>
+                                <div class="icon-project text-nowrap '.$notif['material'].'" data-id="'.$row->ProjectId.'" data-menu="material">
+                                    <i class="fa-solid fa-cubes header p-1"></i>
+                                    <span>Material</span>
+                                </div>
+                                <div class="icon-project text-nowrap '.$notif['gaji'].'" data-id="'.$row->ProjectId.'" data-menu="gaji">
+                                    <i class="fa-solid fa-users-gear header p-1"></i>
+                                    <span>Gaji Tukang</span>
+                                </div>
                                 <div class="icon-project text-nowrap '.$notif['keuangan'].' '.(strlen($notif['keuangan_message']) > 0 ? "notif" : "").'" data-id="'.$row->ProjectId.'"  data-menu="keuangan">
                                     <i class="fa-solid fa-dollar header p-1"></i>
                                     <span>Keuangan</span>
@@ -1004,6 +1016,11 @@ class ProjectModel extends Model
         $po_message = $message;
         $alertpomessage = 'data-bs-toggle="tooltip" data-bs-placement="top"  data-bs-custom-class="custom-tooltip" data-bs-html="true" data-bs-title="'. $message.'"';
 
+        $opnameCount = $this->db->table('project_opname')->where('ProjectId', $row->ProjectId)->countAllResults();
+        $materialCount = $this->db->table('project_material_purchase')->where('ProjectId', $row->ProjectId)->countAllResults()
+            + $this->db->table('project_material_usage')->where('ProjectId', $row->ProjectId)->countAllResults();
+        $gajiCount = $this->db->table('project_payroll')->where('ProjectId', $row->ProjectId)->countAllResults();
+
         return array(
             "status"=>$status, 
             "survey"=> (count($alertsurvey) > 0 ? "notif" : "")." ".($survey > 0 ? "active" : ""),
@@ -1011,6 +1028,9 @@ class ProjectModel extends Model
             "penawaran"=> (count($alertpenawaran) > 0 ? "notif" : "")." ".($penawaran > 0 ? "active" : ""),
             "pembelian"=> (count($alertpo) > 0 ? "notif" : "")." ".($po > 0 ? "active" : ""),
             "perintahkerja"=> "",
+            "opname"=> ($opnameCount > 0 ? "active" : ""),
+            "material"=> ($materialCount > 0 ? "active" : ""),
+            "gaji"=> ($gajiCount > 0 ? "active" : ""),
             "invoice"=> (count($alertinvoice) > 0 ? "notif" : "")." ".($invoice > 0 ? "active" : ""),
             "pengiriman"=> (count($alertdelivery) > 0 ? "notif" : "")." ".($delivery > 0 ? "active" : ""),  
             "keuangan"=> "active",
@@ -1021,6 +1041,9 @@ class ProjectModel extends Model
             "penawaran_message"=> $penawaran_message,
             "pembelian_message"=> "",
             "perintahkerja_message"=> "",
+            "opname_message"=> "",
+            "material_message"=> "",
+            "gaji_message"=> "",
             "invoice_message"=> $invoice_message,
             "pengiriman_message"=> $delivery_message,  
             "keuangan_message"=> "",
@@ -1079,6 +1102,21 @@ class ProjectModel extends Model
                 return $this->data_project_diskusi($data["ProjectId"]);
                 break; 
                 ; 
+
+            case "opname":
+                $modelOpname = new ProjectOpnameModel();
+                return $modelOpname->data_project_opname($data["ProjectId"]);
+                break;
+
+            case "material":
+                $modelMaterial = new ProjectMaterialModel();
+                return $modelMaterial->data_project_material($data["ProjectId"]);
+                break;
+
+            case "gaji":
+                $modelPayroll = new ProjectPayrollModel();
+                return $modelPayroll->data_project_payroll($data["ProjectId"]);
+                break;
 
             case "keuangan":
                 return $this->data_project_accounting($data["ProjectId"]);
@@ -4775,29 +4813,34 @@ class ProjectModel extends Model
 
             $htmlpayment = "";
             $iconexpand = '<i class="fa-solid fa-minus"></i>';
-            // $builder = $this->db->table("payment");
-            // $builder->select('*'); 
-            // $builder->where('PaymentRef',$row->InvId);
-            // $builder->where('PaymentRefType',"Invoice");
-            // $builder->where('PaymentDoc',1);
-            // $builder->where('PaymentStatus <',2);
-            // $builder->orderby('PaymentId', 'ASC'); 
-            // $payment = $builder->get()->getResult(); 
+            $builder = $this->db->table("payment");
+            $builder->select('*');
+            $builder->groupStart()
+                ->where('InvId', $row->InvId)
+                ->orGroupStart()
+                    ->where('PaymentRef', $row->InvId)
+                    ->where('PaymentRefType', 'Invoice')
+                ->groupEnd()
+            ->groupEnd();
+            $builder->where('PaymentDoc', 1);
+            $builder->where('PaymentStatus <', 2);
+            $builder->orderby('PaymentId', 'ASC');
+            $payment = $builder->get()->getResult();
 
-            // foreach($payment as $row_payment){  
-            //     $iconexpand = '<i class="fa-solid fa-chevron-down"></i>';
-            //     $realpayinvoice += $row_payment->PaymentTotal; 
-            //     $htmlpayment .= '  
-            //     <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
-            //         <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
-            //         <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
-            //         <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
-            //         <span class="text-detail-3 fw-bold flex-fill">Pembayaran dari No. Dokumen '.$row_payment->PaymentCode .' Tgl. '.date_format(date_create($row_payment->PaymentDate) ,"d M Y").'</span>
-            //         <span class="text-detail-3 fw-bold" style="width:10rem;">-</span>
-            //         <span class="text-detail-3 fw-bold" style="width:10rem;">-</span>
-            //         <span class="text-detail-3 fw-bold" style="width:10rem;">(+) Rp. '.number_format($row_payment->PaymentTotal,0).' </span>
-            //     </div>';
-            // }
+            foreach($payment as $row_payment){
+                $iconexpand = '<i class="fa-solid fa-chevron-down"></i>';
+                $realpayinvoice += $row_payment->PaymentTotal;
+                $htmlpayment .= '
+                <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                    <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                    <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                    <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
+                    <span class="text-detail-3 fw-bold flex-fill">Pembayaran dari No. Dokumen '.$row_payment->PaymentCode .' Tgl. '.date_format(date_create($row_payment->PaymentDate) ,"d M Y").'</span>
+                    <span class="text-detail-3 fw-bold" style="width:10rem;">-</span>
+                    <span class="text-detail-3 fw-bold" style="width:10rem;">-</span>
+                    <span class="text-detail-3 fw-bold" style="width:10rem;">(+) Rp. '.number_format($row_payment->PaymentTotal,0).' </span>
+                </div>';
+            }
 
             $totalinvoice += $row->InvGrandTotal; 
             $listinvoice .= ' 
@@ -5087,9 +5130,133 @@ class ProjectModel extends Model
 
  
 
-        $grandtotal_debt = $totalinvoice  + $totaldll_debt;
-        $grandtotal_crd = $totalsurvey + $totalpengiriman + $totalpo  + $totaldll_crt;
-        $grandtotal_real =  $totalsurvey - $realpaypo - $realpaypengiriman + $realpaymodal + $realpaydll ;
+        //PEMBELANJAAN MATERIAL PROJECT
+        $listmaterial = "";
+        $totalmaterial = 0;
+        $realpaymaterial = 0;
+        $matPurchases = $this->db->table("project_material_purchase")
+            ->where('ProjectId', $project_id)
+            ->orderBy('MatPurchaseDate', 'DESC')
+            ->get()
+            ->getResult();
+        foreach($matPurchases as $row_mat){
+            $totalmaterial += (float) $row_mat->MatPurchaseTotal;
+            $isPaidMat = in_array((int) $row_mat->MatPaymentStatus, [1, 2], true);
+            if ($isPaidMat) {
+                $realpaymaterial += (float) $row_mat->MatPurchaseTotal;
+            }
+            $listmaterial .= '
+            <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
+                <span class="text-detail-3 fw-bold flex-fill">'.esc($row_mat->MatPurchaseCode ?: 'MAT-'.$row_mat->MatPurchaseId).' - '.esc($row_mat->MatSupplier).' Tgl. '.date('d M Y', strtotime($row_mat->MatPurchaseDate)).'</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">-</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">Rp. '.number_format((float)$row_mat->MatPurchaseTotal,0).'</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">'.($isPaidMat ? '(-) Rp. '.number_format((float)$row_mat->MatPurchaseTotal,0) : '-').'</span>
+            </div>';
+        }
+        if($listmaterial == ""){
+            $listmaterial = '<div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
+                <span class="text-detail-3 fw-bold flex-fill">Tidak ada data pembelanjaan material</span>
+            </div>';
+        }
+        $html .= '
+        <div class="list-group list-group-flush collapsed" data-bs-toggle="collapse" data-bs-target="#material-acc-'.$project_id.'" aria-expanded="false">
+            <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-head-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-chevron-down"></i></span>
+                <span class="text-head-3 fw-bold flex-fill">Pembelanjaan Material</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">-</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">Rp. '.number_format($totalmaterial,0).'</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">(-) Rp. '.number_format($realpaymaterial,0).'</span>
+            </div>
+        </div>
+        <div class="list-group list-group-flush collapse" id="material-acc-'.$project_id.'"> '.$listmaterial.'</div>';
+
+        //GAJI / UPAH TUKANG PROJECT
+        $listgaji = "";
+        $totalgaji = 0;
+        $realpaygaji = 0;
+        $payrolls = $this->db->table("project_payroll")
+            ->where('ProjectId', $project_id)
+            ->orderBy('PayrollStartDate', 'DESC')
+            ->get()
+            ->getResult();
+        foreach($payrolls as $row_pay){
+            $totalgaji += (float) $row_pay->PayrollTotal;
+            $isPaidGaji = ((int) $row_pay->PayrollStatus === 1);
+            if ($isPaidGaji) {
+                $realpaygaji += (float) $row_pay->PayrollTotal;
+            }
+            $listgaji .= '
+            <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
+                <span class="text-detail-3 fw-bold flex-fill">'.esc($row_pay->PayrollCode ?: 'GAJI-'.$row_pay->PayrollId).' ('.date('d M', strtotime($row_pay->PayrollStartDate)).' - '.date('d M Y', strtotime($row_pay->PayrollEndDate)).')</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">-</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">Rp. '.number_format((float)$row_pay->PayrollTotal,0).'</span>
+                <span class="text-detail-3 fw-bold ps-2" style="width:10rem;">'.($isPaidGaji ? '(-) Rp. '.number_format((float)$row_pay->PayrollTotal,0) : '-').'</span>
+            </div>';
+        }
+        if($listgaji == ""){
+            $listgaji = '<div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"></span>
+                <span class="text-detail-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-minus"></i></span>
+                <span class="text-detail-3 fw-bold flex-fill">Tidak ada data gaji tukang</span>
+            </div>';
+        }
+        $html .= '
+        <div class="list-group list-group-flush collapsed" data-bs-toggle="collapse" data-bs-target="#gaji-acc-'.$project_id.'" aria-expanded="false">
+            <div class="d-flex p-2 align-items-center list-group-item list-group-item-action">
+                <span class="text-head-3 fw-bold pe-1" style="width:1rem;"><i class="fa-solid fa-chevron-down"></i></span>
+                <span class="text-head-3 fw-bold flex-fill">Gaji Tukang</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">-</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">Rp. '.number_format($totalgaji,0).'</span>
+                <span class="text-head-2 fw-bold" style="width:10rem;">(-) Rp. '.number_format($realpaygaji,0).'</span>
+            </div>
+        </div>
+        <div class="list-group list-group-flush collapse" id="gaji-acc-'.$project_id.'"> '.$listgaji.'</div>';
+
+        $grandtotal_debt = $totalinvoice + $totaldll_debt;
+        $grandtotal_crd = $totalsurvey + $totalpengiriman + $totalpo + $totalmaterial + $totalgaji + $totaldll_crt;
+        $grandtotal_real = $realpayinvoice - $totalsurvey - $realpaypo - $realpaypengiriman - $realpaymaterial - $realpaygaji + $realpaymodal + $realpaydll;
+        $estimasiLaba = $grandtotal_debt - $grandtotal_crd;
+
+        $summaryCards = '
+        <div class="row g-2 mb-2">
+            <div class="col-6 col-md-3">
+                <div class="p-2 bg-white border rounded">
+                    <div class="text-muted" style="font-size:0.7rem;">Total Pemasukan (Debit)</div>
+                    <div class="fw-bold text-primary">Rp. '.number_format($grandtotal_debt,0).'</div>
+                    <small class="text-muted" style="font-size:0.68rem;">Realisasi Inv: Rp. '.number_format($realpayinvoice,0).'</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 bg-white border rounded">
+                    <div class="text-muted" style="font-size:0.7rem;">Total Pengeluaran (Credit)</div>
+                    <div class="fw-bold text-danger">Rp. '.number_format($grandtotal_crd,0).'</div>
+                    <small class="text-muted" style="font-size:0.68rem;">Material+Gaji: Rp. '.number_format($totalmaterial + $totalgaji,0).'</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 bg-white border rounded">
+                    <div class="text-muted" style="font-size:0.7rem;">Estimasi Laba / Rugi</div>
+                    <div class="fw-bold '.($estimasiLaba >= 0 ? 'text-success' : 'text-danger').'">Rp. '.number_format($estimasiLaba,0).'</div>
+                    <small class="text-muted" style="font-size:0.68rem;">Debit - Credit</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-2 bg-white border rounded">
+                    <div class="text-muted" style="font-size:0.7rem;">Saldo Kas Real Project</div>
+                    <div class="fw-bold '.($grandtotal_real >= 0 ? 'text-success' : 'text-danger').'">Rp. '.number_format($grandtotal_real,0).'</div>
+                    <small class="text-muted" style="font-size:0.68rem;">Termasuk Modal: Rp. '.number_format($realpaymodal,0).'</small>
+                </div>
+            </div>
+        </div>';
+
+        $html = str_replace('<div class="bg-white">', $summaryCards . '<div class="bg-white">', $html);
+
         $html .= ' 
             <div class="d-flex border-top p-2 bg-light border-primary-subtle"> 
                 <span class="text-head-2 fw-bold flex-fill">Sub Total</span>
@@ -5098,8 +5265,8 @@ class ProjectModel extends Model
                 <span class="text-head-2 fw-bold" style="width:10rem;">Rp. '.number_format($grandtotal_real,0).'</span>
             </div> 
             <div class="d-flex border-top p-2 bg-light border-primary-subtle"> 
-                <span class="text-head-2 fw-bold flex-fill">Grand Total</span>
-                <span class="text-head-2 fw-bold" style="width:20rem;">Rp. '.number_format($grandtotal_debt - $grandtotal_crd,0).'</span> 
+                <span class="text-head-2 fw-bold flex-fill">Grand Total (Estimasi Laba / Rugi)</span>
+                <span class="text-head-2 fw-bold '.($estimasiLaba >= 0 ? 'text-success' : 'text-danger').'" style="width:20rem;">Rp. '.number_format($estimasiLaba,0).'</span> 
                 <span class="text-head-2 fw-bold" style="width:10rem;">-</span>
             </div> 
         </div> 

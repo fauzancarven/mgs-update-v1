@@ -1,224 +1,2888 @@
 <?php $this->extend('app/template/main'); ?>
 
 <?php $this->section('content'); ?>
+<link rel="stylesheet" href="<?= base_url(); ?>assets/vendors/ti-icons/css/themify-icons.css">
+<link rel="stylesheet" type="text/css" href="<?= base_url("assets/fontawesome.6.7.1/css/fontawesome.css") ?>">
+<link rel="stylesheet" type="text/css" href="<?= base_url("assets/fontawesome.6.7.1/css/solid.css") ?>">
+<link rel="stylesheet" type="text/css" href="<?= base_url("assets/fontawesome.6.7.1/css/regular.css") ?>">
+<link rel="stylesheet" type="text/css" href="<?= base_url(); ?>assets/css/custom-view.css?v=1.0.0">
+<style>
+    .card.project {
+        margin-bottom: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+    }
+    .card.project img.logo {
+        width: 48px !important;
+        height: 48px !important;
+        object-fit: contain !important;
+        border-radius: 6px;
+    }
+    .card.project .header {
+        padding: 10px 12px !important;
+    }
+</style>
+ 
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-24">
-          <h6 class="fw-semibold mb-0">List Project</h6>
-          <ul class="d-flex align-items-center gap-2">
-                    <li class="fw-medium">
-                              <a href="<?= base_url() ?>" class="d-flex align-items-center gap-1 hover-text-primary">
-                                        <iconify-icon icon="material-symbols-light:dashboard-outline-rounded"
-                                                  class="icon text-lg">
-                                        </iconify-icon>
-                                        Dashboard
-                              </a>
-                    </li>
-                    <li>-</li>
-                    <li class="fw-medium"> <a href="<?= base_url() ?>admin/sales/project"
-                                        class="d-flex align-items-center gap-1 hover-text-primary">
-                                        <iconify-icon icon="cuida:subtask-outline" class="icon text-lg">
-                                        </iconify-icon>
-                                        List Project
-                              </a>
-                    </li>
-          </ul>
+<?php if (session()->getFlashdata('error')) : ?>
+    <div class="alert alert-danger" role="alert">
+        <?= session()->getFlashdata('error'); ?>
+    </div>
+<?php endif; ?>
+
+<?php if (session()->getFlashdata('pesan')) : ?>
+    <div class="alert alert-success" role="alert">
+        <?= session()->getFlashdata('pesan'); ?>
+    </div>
+<?php endif; ?>
+<div class="px-2">
+<div class="d-flex align-items-center mb-4 "> 
+    <div class="p-1 flex-fill" > 
+        <h4 class="mb-0">LIST PROJECT</h4>  
+    </div>     
+    <div class="justify-content-end d-flex gap-1"> 
+        <button class="btn btn-sm btn-primary px-3 rounded" onclick="add_click(this)"><i class="fa-solid fa-plus"></i><span class="d-none d-md-inline-block ps-2">Tambah Project<span></button>
+    </div>
 </div>
 
-
-<div class="card">
-          <div class="card-header  d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <!-- BAGIAN FILTER -->
-                    <div class="d-none d-sm-flex align-items-center justify-content-end mb-2 gap-2 search-data">
-                              <div class="input-group">
-                                        <input class="form-control form-control-sm input-form combo"
-                                                  id="storedatafilter" placeholder="Pilih Toko" value="" type="text"
-                                                  readonly>
-                                        <iconify-icon icon="material-symbols-light:storefront-outline"
-                                                  class="icon text-lg">
-                                        </iconify-icon>
-                                        <div class="filter-data left" for="storedatafilter">
-                                                  <ul class="list-group">
-                                                            <?php
-                                                        foreach($store as $row){
-                                                            echo '
-                                                            <li
-                                                                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-6 bg-base text-secondary-light border border-bottom-0">
-                                                                        <div
-                                                                                class="form-check style-check d-flex align-items-center">
-                                                                                <input class="form-check-input select store"
-                                                                                            type="checkbox"
-                                                                                            data-group="store"
-                                                                                            data-value="'.$row->StoreId.'" value="'.$row->StoreId.'"
-                                                                                            id="store-'.$row->StoreId.'">
-                                                                                <label class="form-check-label stretched-link"
-                                                                                            for="store-'.$row->StoreId.'">
-                                                                                            '.$row->StoreCode.'
-                                                                                </label>
-                                                                        </div>
-                                                            </li> ';
-                                                        }
-                                                        ?>
-
-                                                  </ul>
-                                        </div>
-                              </div>
-                              <div class="input-group d-sm-flex d-none">
-                                        <input class="form-control form-control-sm input-form" id="searchdatadate"
-                                                  placeholder="Tanggal" value="" type="text" data-start="" data-end=""
-                                                  readonly>
-                                        <iconify-icon icon="mdi:clipboard-text-date-outline" class="icon text-lg">
-                                        </iconify-icon>
-                              </div>
-                              <div class="input-group">
-                                        <input class="form-control form-control-sm input-form combo"
-                                                  id="searchdatafilter" placeholder="Status" value="" type="text"
-                                                  readonly>
-
-                                        <iconify-icon icon="mdi:timer" class="icon text-lg">
-                                        </iconify-icon>
-                                        <div class="filter-data left" for="searchdatafilter">
-                                                  <ul class="list-group radius-8">
-                                                            <li
-                                                                      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-6 bg-base text-secondary-light border border-bottom-0">
-                                                                      <div
-                                                                                class="form-check style-check d-flex align-items-center">
-                                                                                <input class="form-check-input select category"
-                                                                                          type="checkbox"
-                                                                                          data-group="category"
-                                                                                          data-value="0" value="New"
-                                                                                          id="status-0" checked>
-                                                                                <label class="form-check-label stretched-link"
-                                                                                          for="status-0">
-                                                                                          New
-                                                                                </label>
-                                                                      </div>
-                                                            </li>
-                                                            <li
-                                                                      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-6 bg-base text-secondary-light border border-bottom-0">
-
-                                                                      <div
-                                                                                class="form-check style-check d-flex align-items-center">
-                                                                                <input class="form-check-input select category"
-                                                                                          type="checkbox"
-                                                                                          data-group="category"
-                                                                                          data-value="1" value="Proses"
-                                                                                          id="status-1" checked>
-                                                                                <label class="form-check-label stretched-link"
-                                                                                          for="status-1">
-                                                                                          Proses
-                                                                                </label>
-                                                                      </div>
-                                                            </li>
-                                                            <li
-                                                                      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-6 bg-base text-secondary-light border border-bottom-0">
-                                                                      <div
-                                                                                class="form-check style-check d-flex align-items-center">
-                                                                                <input class="form-check-input select category"
-                                                                                          type="checkbox"
-                                                                                          data-group="category"
-                                                                                          data-value="2"
-                                                                                          value="Completed"
-                                                                                          id="status-2">
-                                                                                <label class="form-check-label stretched-link"
-                                                                                          for="status-2">
-                                                                                          Completed
-                                                                                </label>
-                                                                      </div>
-                                                            </li>
-                                                            <li
-                                                                      class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-6 bg-base text-secondary-light border border-bottom-0">
-                                                                      <div
-                                                                                class="form-check style-check d-flex align-items-center">
-                                                                                <input class="form-check-input select category"
-                                                                                          type="checkbox"
-                                                                                          data-group="category"
-                                                                                          data-value="3" value="Cancel"
-                                                                                          id="status-3">
-                                                                                <label class="form-check-label stretched-link"
-                                                                                          for="status-3">
-                                                                                          Cancel
-                                                                                </label>
-                                                                      </div>
-                                                            </li>
-                                                  </ul>
-                                        </div>
-                              </div>
-
-
+<!-- BAGIAN FILTER -->
+<div class="d-flex align-items-center justify-content-end mb-2 g-2 row search-data">  
+    <div class="input-group d-sm-flex d-none">  
+        <input class="form-control form-control-sm input-form" id="searchdatafilter" placeholder="Pilih Filter" value="" type="text" readonly style="background: white;">
+        <i class="fa-solid fa-filter"></i>
+        <i class="fa-solid fa-caret-down"></i>
+        <div class="filter-data" for="searchdatafilter">
+            <ul class="list-group">
+                <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center utama">
+                    <span class="ms-2 me-auto">Toko</span> 
+                    <span class="badge text-bg-primary rounded-pill" id="badge-store"></span>
+                    <i class="fa-solid fa-angle-right"></i>
+                </li>
+                <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center utama">
+                    <span class="ms-2 me-auto">Kategori</span>
+                    <span class="badge text-bg-primary rounded-pill"  id="badge-kategori"></span>
+                    <i class="fa-solid fa-angle-right"></i>
+                </li> 
+                <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center utama">
+                    <span class="ms-2 me-auto">Admin</span>
+                    <span class="badge text-bg-primary rounded-pill"  id="badge-user"></span>
+                    <i class="fa-solid fa-angle-right"></i>
+                </li> 
+                <li class="list-group-item list-group-item-action d-flex justify-content-between align-items-center utama">
+                    <span class="ms-2 me-auto">Status Progress</span>
+                    <span class="badge text-bg-primary rounded-pill"  id="badge-status"></span>
+                    <i class="fa-solid fa-angle-right"></i>
+                </li> 
+            </ul>
+        </div>
+        <div class="filter-list" data-value="Toko">
+            <ul class="list-group">
+                <?php
+                    foreach($store as $rows){
+                        echo ' 
+                        <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start " for="'.$rows->StoreCode.'">
+                            <div class="form-check w-100">
+                                <input class="form-check-input filter-array" type="checkbox" data-group="store" data-value="'.$rows->StoreId.'" value="'.$rows->StoreId.'" id="'.$rows->StoreCode.'">
+                                <label class="form-check-label ps-0 ms-0 stretched-link" for="'.$rows->StoreCode.'">
+                                    '.$rows->StoreCode.' 
+                                </label>
+                            </div> 
+                        </li>';
+                    }
+                ?> 
+            </ul>
+        </div>
+        <div class="filter-list" data-value="Kategori"> 
+            <ul class="list-group">
+                <?php
+                    foreach($kategori as $rows){
+                        echo ' 
+                        <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start " for="'.$rows->id.$rows->name.'">
+                            <div class="form-check w-100">
+                                <input class="form-check-input filter-array" type="checkbox" data-group="kategori" data-value="'.$rows->name.'" id="cat-'.$rows->id.$rows->name.'">
+                                <label class="form-check-label ps-0 ms-0 stretched-link" for="cat-'.$rows->id.$rows->name.'">
+                                    '.$rows->name.' 
+                                </label>
+                            </div> 
+                        </li>';
+                    }
+                ?>   
+            </ul>
+        </div>
+        <div class="filter-list" data-value="Admin">
+            <ul class="list-group">
+            <?php
+                    foreach($admin as $rows){
+                        echo ' 
+                        <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start " for="'.$rows->username.'">
+                            <div class="form-check w-100">
+                                <input class="form-check-input filter-array" type="checkbox" data-group="user" data-value="'.$rows->id.'" id="user-'.$rows->username.'">
+                                <label class="form-check-label ps-0 ms-0 stretched-link" for="user-'.$rows->username.'">
+                                    '.$rows->username.' 
+                                </label>
+                            </div> 
+                        </li>';
+                    }
+                ?>  
+            </ul>
+        </div>
+        <div class="filter-list" data-value="Status Progress">
+            <ul class="list-group">
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="survey" value="survey" id="statussurvey">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statussurvey">
+                            Survey
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="sample" value="sample" id="statussample">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statussample">
+                            Sample Barang
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="penawaran" value="penawaran" id="statuspenawaran">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statuspenawaran">
+                            Penawaran
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="invoice" value="invoice" id="statusinvoice">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statusinvoice">
+                            Invoice
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="pengiriman" value="pengiriman" id="statuspengiriman">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statuspengiriman">
+                            Pengiriman
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+                <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                    <div class="form-check w-100">
+                        <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="pembelian" value="pembelian" id="statuspembelian">
+                        <label class="form-check-label ps-0 ms-0 stretched-link" for="statuspembelian">
+                            Pembelian
+                        <i class="input-helper"></i></label>
+                    </div> 
+                </li> 
+            </ul>
+        </div>
+    </div>
+    <div class="input-group d-sm-flex d-none">  
+        <input class="form-control form-control-sm input-form" id="searchdatadate" placeholder="Tanggal" value="" type="text" data-start="" data-end="" readonly style="background: white;">
+        <i class="fa-solid fa-calendar-days"></i> 
+    </div> 
+    <div class="input-group flex-fill">  
+        <input class="form-control form-control-sm input-form" id="searchdataproject" placeholder="Cari nama project, catatan, item barang ataupun nomer dokumen" value="" type="text">
+        <i class="fa-solid fa-magnifying-glass"></i>   
+        <div class="d-sm-none d-block ps-2">
+            <button class="btn btn-sm btn-secondary rounded"  data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop" aria-controls="staticBackdrop"><i class="fa-solid fa-filter"></i></button>
+        </div> 
+        <div class="d-sm-none d-block ps-1">
+            <button class="btn btn-sm btn-secondary rounded"  data-bs-toggle="offcanvas" data-bs-target="#staticBackdrop-date" aria-controls="staticBackdrop"><i class="fa-solid fa-calendar-days"></i></button>
+        </div>
+    </div>   
+</div>
+<div class="offcanvas offcanvas-bottom" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop-date" aria-labelledby="staticBackdropLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="staticBackdropLabel"><i class="fa-solid fa-calendar-days"></i> Pilih Tanggal</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <ul class="list-group">
+            <li class="list-group-item d-flex justify-content-between">
+                <label class="form-check-label stretched-link" for="radioNoLabel1">Semua Tanggal</label> 
+                <div>
+                    <input class="form-check-input filter-array" type="radio" name="radioNoLabel" id="radioNoLabel1" value="0" aria-label="..." checked>
+                </div> 
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <label class="form-check-label stretched-link" for="radioNoLabel2">30 Hari Terkahir</label> 
+                <div>
+                    <input class="form-check-input filter-array" type="radio" name="radioNoLabel" id="radioNoLabel2" value="1" aria-label="...">
+                </div> 
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <label class="form-check-label stretched-link" for="radioNoLabel3">90 Hari Terakhir</label>
+                <div>
+                    <input class="form-check-input filter-array" type="radio" name="radioNoLabel" id="radioNoLabel3" value="2" aria-label="...">
+                </div> 
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <label class="form-check-label stretched-link" for="radioNoLabel4">Pilih Tanggal Sendiri</label>
+                <div>
+                    <input class="form-check-input filter-array" type="radio" name="radioNoLabel" id="radioNoLabel4" value="3" aria-label="...">
+                </div>  
+            </li>  
+            <div class="row g-2 p-2 date-select" style="display: none;">
+                <div class="col-6">
+                    <div class="form-floating">
+                        <input type="date" class="form-control bg-white" id="floatingInputGrid" placeholder="3 Maret 2019" value="2025-03-03">
+                        <label for="floatingInputGrid">Mulai Dari</label>
                     </div>
-                    <div class="d-flex align-items-center justify-content-end mb-2 gap-2 search-data">
-                              <div class="icon-field">
-                                        <input type="text" name="#0" class="form-control form-control-sm w-auto"
-                                                  placeholder="Search" id="searchdatainvoice">
-                                        <span class="icon">
-                                                  <iconify-icon icon="ion:search-outline"></iconify-icon>
-                                        </span>
-                              </div>
-                              <a onclick="add_click(this)" class="btn btn-sm btn-primary-600"><i
-                                                  class="ri-add-line"></i>
-                                        <span class="d-none d-sm-inline-block">Buat Project</span></a>
-
+                </div>
+                <div class="col-6">
+                    <div class="form-floating">
+                        <input type="date" class="form-control bg-white" id="floatingInputGrid" placeholder="3 Maret 2019" value="2025-03-03">
+                        <label for="floatingInputGrid">Sampai</label>
                     </div>
-          </div>
-
-          <div class="card-body py-0 py-4 pb-4" id="table">
-                    <table id="data-table-invoice" class="table bordered-table " style="width:97%">
-                              <thead>
-                                        <tr>
-                                                  <th scope="col"></th>
-                                                  <th scope="col"></th>
-                                                  <th scope="col">Store</th>
-                                                  <th scope="col">Nama Project</th>
-                                                  <th scope="col">Tanggal</th> 
-                                                  <th scope="col">Status</th> 
-                                                  <th scope="col">Catatan</th> 
-                                        </tr>
-                              </thead>
-                              <tbody>
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td><span class="text-head-3 d-flex gap-0 align-items-center"><img src="data:image/png;base64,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" alt="Gambar" class="logo">SENTRA</span></td>
-                                    <td><div class="text-head-3" style="line-height:1">Project UI Depok</div></td>
-                                    <td><div class="text-head-3" style="line-height:1">24 Agustus 2026 -> 15 September 2026</div></td> 
-                                    <td>
-                                                <button class="bg-lilac-100 text-lilac-600 px-8 py-2 rounded-3 fw-medium text-xxs dropend dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <span class="me-1 " data-bs-toggle="tooltip" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-html="true" data-bs-title="Update Status">Proses</span>
-                                                </button>   
-                                        <ul class="dropdown-menu shadow drop-status ">
-                                            <li>
-                                                <a class="dropdown-item m-0 px-2 text-xs" onclick="update_status(0,264,this)">
-                                                    New
-                                                </a>
-                                            </li> 
-                                            <li>
-                                                <a class="dropdown-item m-0 px-2 text-xs" onclick="update_status(1,264,this)">
-                                                    Proses
-                                                </a>
-                                            </li> 
-                                            <li>
-                                                <a class="dropdown-item m-0 px-2 text-xs" onclick="update_status(2,264,this)">
-                                                    Completed
-                                                </a>
-                                            </li> 
-                                            <li>
-                                                <a class="dropdown-item m-0 px-2 text-xs" onclick="update_status(3,264,this)">
-                                                    Cancel
-                                                </a>
-                                            </li>  
-                                        </ul></td>
-                                    <td class="action-td"><span>jadwal pengiriman estimasi rabu 03 sept 2026</span>
-                                    <a onclick="comment(264,'jadwal pengiriman estimasi rabu 03 sept 2026')" class="w-24-px h-24-px bg-success-focus text-success-main rounded-circle d-inline-flex align-items-center justify-content-center" data-bs-toggle="tooltip" data-bs-title="Ubah Catatan">
-                                        <iconify-icon icon="lucide:edit"><template shadowrootmode="open"><style data-style="data-style">:host{display:inline-block;vertical-align:0}span,svg{display:block}</style><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path></g></svg></template></iconify-icon>
-                                    </a></td>
-                                </tr>
-                              </tbody>
-                    </table>
-          </div>
+                </div>
+            </div>
+            <script>
+                $('input[type=radio][name=radioNoLabel]').on('change', function() {
+                    switch ($(this).val()) {
+                        case '0':
+                            $(".date-select").hide(); 
+                            break;
+                        case '1':
+                            $(".date-select").hide(); 
+                            break;
+                        case '2':
+                            $(".date-select").hide(); 
+                            break;
+                        case '3':
+                            $(".date-select").show(); 
+                            break;
+                        default:
+                            $(".date-select").hide(); 
+                    }
+                }); 
+            </script>
+        </ul>
+        
+        <button class="btn btn-sm btn-primary w-100 mt-2  rounded" ><i class="fa-solid fa-checked pe-2"></i>Terapkan</button>
+    </div>
+</div>
+<div class="offcanvas offcanvas-bottom" data-bs-backdrop="static" tabindex="-1" id="staticBackdrop" aria-labelledby="staticBackdropLabel">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" id="staticBackdropLabel"><i class="fa-solid fa-filter"></i> Filter Data</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <div class="accordion accordion-flush pb-2" id="accordionFlushExample">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button p-2 mx-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-Toko" aria-expanded="false" aria-controls="flush-collapseOne">
+                        Toko
+                    </button> 
+                </h2>
+                <div id="flush-Toko" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <ul class="list-group list-group-flush"> 
+                            <?php
+                                foreach($store as $rows){
+                                    echo ' 
+                                    <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start" for="'.$rows->StoreCode.'">
+                                        <div class="form-check w-100">
+                                            <input class="form-check-input filter-array" type="checkbox" data-group="store" data-value="'.$rows->StoreId.'" value="'.$rows->StoreId.'" id="check-'.$rows->StoreCode.'">
+                                            <label class="form-check-label ps-0 ms-0 stretched-link" for="check-'.$rows->StoreCode.'">
+                                                '.$rows->StoreCode.' 
+                                            </label>
+                                        </div> 
+                                    </li>';
+                                }
+                            ?>  
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button p-2 mx-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-Kategori" aria-expanded="false" aria-controls="flush-collapseOne">
+                        Kategori
+                    </button> 
+                </h2>
+                <div id="flush-Kategori" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <ul class="list-group list-group-flush"> 
+                            <?php
+                                foreach($kategori as $rows){
+                                    echo ' 
+                                    <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start " for="'.$rows->id.$rows->name.'">
+                                        <div class="form-check w-100">
+                                            <input class="form-check-input filter-array" type="checkbox" data-group="kategori" data-value="'.$rows->name.'" id="check-cat-'.$rows->id.$rows->name.'">
+                                            <label class="form-check-label ps-0 ms-0 stretched-link" for="check-cat-'.$rows->id.$rows->name.'">
+                                                '.$rows->name.' 
+                                            </label>
+                                        </div> 
+                                    </li>';
+                                }
+                            ?>  
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button p-2 mx-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-Admin" aria-expanded="false" aria-controls="flush-collapseOne">
+                        Admin
+                    </button> 
+                </h2>
+                <div id="flush-Admin" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <ul class="list-group list-group-flush">   
+                            <?php
+                                foreach($admin as $rows){
+                                    echo ' 
+                                    <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start " for="'.$rows->username.'">
+                                        <div class="form-check w-100">
+                                            <input class="form-check-input filter-array" type="checkbox" data-group="user" data-value="'.$rows->id.'" id="check-'.$rows->username.'">
+                                            <label class="form-check-label ps-0 ms-0 stretched-link" for="check-'.$rows->username.'">
+                                                '.$rows->username.' 
+                                            </label>
+                                        </div> 
+                                    </li>';
+                                }
+                            ?>  
+                          
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button p-2 mx-2 collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#flush-Status" aria-expanded="false" aria-controls="flush-collapseOne">
+                        Status Progress
+                    </button> 
+                </h2>
+                <div id="flush-Status" class="accordion-collapse collapse" data-bs-parent="#accordionFlushExample">
+                    <div class="accordion-body">
+                        <ul class="list-group list-group-flush"> 
+                            <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                                <div class="form-check w-100">
+                                    <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="sample" value="sample" id="check-statussample">
+                                    <label class="form-check-label ps-0 ms-0 stretched-link" for="check-statussample">
+                                        Sample Barang
+                                    </label>
+                                </div> 
+                            </li> 
+                            <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                                <div class="form-check w-100">
+                                    <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="penawaran" value="penawaran" id="check-statuspenawaran">
+                                    <label class="form-check-label ps-0 ms-0 stretched-link" for="check-statuspenawaran">
+                                        Penawaran
+                                    </label>
+                                </div> 
+                            </li> 
+                            <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                                <div class="form-check w-100">
+                                    <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="invoice" value="invoice" id="check-statusinvoice">
+                                    <label class="form-check-label ps-0 ms-0 stretched-link" for="check-statusinvoice">
+                                        Invoice
+                                    </label>
+                                </div> 
+                            </li> 
+                            <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                                <div class="form-check w-100">
+                                    <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="pengiriman" value="pengiriman" id="check-statuspengiriman">
+                                    <label class="form-check-label ps-0 ms-0 stretched-link" for="check-statuspengiriman">
+                                        Pengiriman
+                                    </label>
+                                </div> 
+                            </li> 
+                            <li class="py-0 list-group-item list-group-item-action d-flex justify-content-between align-items-start">
+                                <div class="form-check w-100">
+                                    <input class="form-check-input filter-array" type="checkbox" data-group="status" data-value="pembelian" value="pembelian" id="check-statuspembelian">
+                                    <label class="form-check-label ps-0 ms-0 stretched-link" for="check-statuspembelian">
+                                        Pembelian
+                                    </label>
+                                </div> 
+                            </li>  
+                        </ul>
+                    </div>
+                </div>
+            </div> 
+        </div>  
+    </div>
+</div>
+<div id="data-project"> 
 </div>
 
+<div class="row justify-content-between">
+    <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto mr-auto">
+        <div class="dt-info pt-1" aria-live="polite" id="table-toko_info" role="status">Showing 1 to 10 of 10 entries</div>
+    </div>
+    <div class="d-md-flex justify-content-between align-items-center dt-layout-end col-md-auto ml-auto">
+        <div class="dt-paging pt-1">
+            <nav aria-label="pagination">
+                <ul class="pagination" id="paging-data">
+                    <li class="dt-paging-button page-item disabled"><a class="page-link first" aria-controls="table-toko" aria-disabled="true" aria-label="First" data-dt-idx="first" tabindex="-1">«</a></li>
+                    <li class="dt-paging-button page-item disabled"><a class="page-link previous" aria-controls="table-toko" aria-disabled="true" aria-label="Previous" data-dt-idx="previous" tabindex="-1">‹</a></li>
+                    <li class="dt-paging-button page-item active"><a href="#" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">1</a></li>
+                    <li class="dt-paging-button page-item disabled"><a class="page-link next" aria-controls="table-toko" aria-disabled="true" aria-label="Next" data-dt-idx="next" tabindex="-1">›</a></li>
+                    <li class="dt-paging-button page-item disabled"><a class="page-link last" aria-controls="table-toko" aria-disabled="true" aria-label="Last" data-dt-idx="last" tabindex="-1">»</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</div>   
+<div style="margin-bottom: 100px;"></div>  
+<!-- Modal PRINT -->
+<div class="modal fade" id="modal-print-penawaran" tabindex="-1" data-id="0" aria-labelledby="modal-print-penawaranLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-print-penawaranLabel">Print Penawaran</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="SphPrintFormat" class="col-sm-4 col-form-label">Ukuran Kertas</label>
+                    <div class="col-sm-8">
+                        <select class="form-select form-select-sm" id="SphPrintFormat" name="SphPrintFormat" placeholder="Pilih Admin" style="width:100%">
+                            <option id="1" selected>A4</option>
+                        </select>  
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="SphPrintImage" class="col-sm-4 col-form-label">gunakan gambar item</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="SphPrintImage" id="SphPrintImage1" value="0">
+                            <label class="text-detail" for="SphPrintImage1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="SphPrintImage" id="SphPrintImage2" value="1" checked>
+                            <label class="text-detail" for="SphPrintImage2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="SphPrintTotal" class="col-sm-4 col-form-label">gunakan grand total</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="SphPrintTotal" id="SphPrintTotal1" value="0">
+                            <label class="text-detail" for="SphPrintTotal1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="SphPrintTotal" id="SphPrintTotal2" value="1" checked>
+                            <label class="text-detail" for="SphPrintTotal2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+            </div>
+            <div class="modal-footer p-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="btn-print-sph">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-print-invoice" tabindex="-1" data-id="0" aria-labelledby="modal-print-invoiceLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-print-invoiceLabel">Print Invoice</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="InvPrintFormat" class="col-sm-4 col-form-label">Ukuran Kertas</label>
+                    <div class="col-sm-8">
+                        <select class="form-select form-select-sm" id="InvPrintFormat" name="InvPrintFormat" placeholder="Pilih Admin" style="width:100%">
+                            <option id="A4" selected>A4</option>
+                            <option id="A5" >A5</option>
+                        </select>  
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="InvPrintImage" class="col-sm-4 col-form-label">gunakan gambar item</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="InvPrintImage" id="InvPrintImage1" value="0">
+                            <label class="text-detail" for="InvPrintImage1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="InvPrintImage" id="InvPrintImage2" value="1" checked>
+                            <label class="text-detail" for="InvPrintImage2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2 d-none">
+                    <label for="InvPrintTotal" class="col-sm-4 col-form-label">gunakan grand total</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="InvPrintTotal" id="InvPrintTotal1" value="0">
+                            <label class="text-detail" for="InvPrintTotal1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="InvPrintTotal" id="InvPrintTotal2" value="1" checked>
+                            <label class="text-detail" for="InvPrintTotal2">Ya</label>
+                        </div>
+                    </div>
+                </div>
+                <script> 
+                   $('#InvPrintFormat').change(function() {
+                        if($(this).val() == "A5"){
+                            $('input[name="InvPrintImage"]').prop("disabled",true)
+                            $('input[name="InvPrintTotal"]').prop("disabled",true)
+                        }else{
 
-<div style="margin-bottom: 100px;"></div>
+                            $('input[name="InvPrintImage"]').prop("disabled",false)
+                            $('input[name="InvPrintTotal"]').prop("disabled",false)
+                        }
+                    });
+                </script>   
+            </div>
+            <div class="modal-footer p-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="btn-print-invoice">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-print-po" tabindex="-1" data-id="0" aria-labelledby="modal-print-invoiceLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-print-poLabel">Print Pembelian</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="POPrintFormat" class="col-sm-4 col-form-label">Ukuran Kertas</label>
+                    <div class="col-sm-8">
+                        <select class="form-select form-select-sm" id="POPrintFormat" name="POPrintFormat" placeholder="Pilih Admin" style="width:100%">
+                            <option id="1" selected>A4</option>
+                            <option id="2">A5</option>
+                        </select>  
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="POPrintImage" class="col-sm-4 col-form-label">gunakan gambar item</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintImage" id="POPrintImage1" value="0">
+                            <label class="text-detail" for="POPrintImage1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintImage" id="POPrintImage2" value="1" checked>
+                            <label class="text-detail" for="POPrintImage2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="POPrintPrice" class="col-sm-4 col-form-label">gunakan harga</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintPrice" id="POPrintPrice1" value="0">
+                            <label class="text-detail" for="POPrintPrice1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintPrice" id="POPrintPrice2" value="1" checked>
+                            <label class="text-detail" for="POPrintPrice2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="POPrintTotal" class="col-sm-4 col-form-label">gunakan grand total</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintTotal" id="POPrintTotal1" value="0">
+                            <label class="text-detail" for="POPrintTotal1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="POPrintTotal" id="POPrintTotal2" value="1" checked>
+                            <label class="text-detail" for="POPrintTotal2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <script>
+                   $('input[name="POPrintPrice"]').change(function() {
+                        if($(this).val() == 0){
+                            $('input[name="POPrintTotal"]').prop("disabled",true)
+                        }else{
+
+                            $('input[name="POPrintTotal"]').prop("disabled",false)
+                        }
+                    });
+                    // $("#POPrintFormat").change(function(){
+                    //     if($(this).val() == "A5"){
+                    //         $('input[name="POPrintTotal"]').prop("disabled",true)
+                    //         $('input[name="POPrintPrice"]').prop("disabled",true)
+                    //         $('input[name="POPrintImage"]').prop("disabled",true)
+                    //     } else{ 
+                    //         $('input[name="POPrintTotal"]').prop("disabled",false)
+                    //         $('input[name="POPrintPrice"]').prop("disabled",false)
+                    //         $('input[name="POPrintImage"]').prop("disabled",false)
+                    //     }
+                    // })
+                </script>
+            </div>
+            <div class="modal-footer p-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="btn-print-po">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-print-payment" tabindex="-1" data-id="0" aria-labelledby="modal-print-invoiceLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="modal-print-poLabel">Print Payment</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3">
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="PaymentPrintFormat" class="col-sm-4 col-form-label">Ukuran Kertas</label>
+                    <div class="col-sm-8">
+                        <select class="form-select form-select-sm" id="PaymentPrintFormat" name="PaymentPrintFormat" placeholder="Pilih Admin" style="width:100%">
+                            <option id="1" selected>A4</option>
+                            <option id="2">A5</option>
+                        </select>  
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2">
+                    <label for="PaymentPrintImage" class="col-sm-4 col-form-label">gunakan gambar item</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintImage" id="PaymentPrintImage1" value="0">
+                            <label class="text-detail" for="PaymentPrintImage1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintImage" id="PaymentPrintImage2" value="1" checked>
+                            <label class="text-detail" for="PaymentPrintImage2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2 d-none">
+                    <label for="PaymentPrintPrice" class="col-sm-4 col-form-label">gunakan harga</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintPrice" id="PaymentPrintPrice1" value="0">
+                            <label class="text-detail" for="PaymentPrintPrice1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintPrice" id="PaymentPrintPrice2" value="1" checked>
+                            <label class="text-detail" for="PaymentPrintPrice2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <div class="row mb-1 align-items-center mt-2 d-none">
+                    <label for="PaymentPrintTotal" class="col-sm-4 col-form-label">gunakan grand total</label>
+                    <div class="col-sm-8">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintTotal" id="PaymentPrintTotal1" value="0">
+                            <label class="text-detail" for="PaymentPrintTotal1">Tidak</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="PaymentPrintTotal" id="PaymentPrintTotal2" value="1" checked>
+                            <label class="text-detail" for="PaymentPrintTotal2">Ya</label>
+                        </div>
+                    </div>
+                </div>   
+                <script>
+                   $('input[name="PaymentPrintPrice"]').change(function() {
+                        if($(this).val() == 0){
+                            $('input[name="PaymentPrintTotal"]').prop("disabled",true)
+                        }else{
+
+                            $('input[name="PaymentPrintTotal"]').prop("disabled",false)
+                        }
+                    });
+                    // $("#POPrintFormat").change(function(){
+                    //     if($(this).val() == "A5"){
+                    //         $('input[name="POPrintTotal"]').prop("disabled",true)
+                    //         $('input[name="POPrintPrice"]').prop("disabled",true)
+                    //         $('input[name="POPrintImage"]').prop("disabled",true)
+                    //     } else{ 
+                    //         $('input[name="POPrintTotal"]').prop("disabled",false)
+                    //         $('input[name="POPrintPrice"]').prop("disabled",false)
+                    //         $('input[name="POPrintImage"]').prop("disabled",false)
+                    //     }
+                    // })
+                </script>
+            </div>
+            <div class="modal-footer p-2">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="btn-print-payment">Print</button>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+<script>
+    togglecustom = function(cls,el){
+        if($("." + cls).hasClass("show")){
+            $("." + cls).removeClass("show")
+            $("." + cls).slideUp()
+            $(el).find("i").addClass("fa-rotate-180")
+            $(el).find("span").html("Tampilkan")
+        }else{
+            $("." + cls).addClass("show")
+            $("." + cls).slideDown()
+            $(el).find("i").removeClass("fa-rotate-180")
+            $(el).find("span").html("Sembunyikan")
+        }
+    }
+ 
+    var paging = 1;
+    var table;  
+    var filter_arr = {
+        "store":[],
+        "kategori":[],
+        "user":[],
+        "status":[],
+    };
+    $("#btn-search-data").click(function(){
+        table.ajax.reload(null, false).responsive.recalc().columns.adjust();
+    })
+    function load_paging(i){
+        paging = i;
+        loader_datatable();
+    }
+    var xhr_load_project;
+    function loader_datatable(){
+        if (xhr_load_project) {
+            xhr_load_project.abort();
+        }
+
+        xhr_load_project = $.ajax({ 
+            dataType: "json",
+            method: "POST",
+            url: "<?= base_url()?>datatables/get-data-project", 
+            data:{  
+                "search" : $("#searchdataproject").val(),
+                "filter" : filter_arr,
+                "datestart" : $("#searchdatadate").data("start"),
+                "dateend" : $("#searchdatadate").data("end"),
+                "paging" : paging
+            },
+            success: function(data) {       
+                if(data["status"]===true){ 
+                    $("#data-project").html(data["html"])   
+                }else{
+                    Swal.fire({
+                        icon: 'error',
+                        text: data, 
+                        confirmButtonColor: "#3085d6", 
+                    });
+                } 
+                // $(".menu-item").click(function(){
+                //     $(this).data("id"); 
+                //     $(this).parent().find(".selected").removeClass("selected")
+                //     $(this).addClass("selected") 
+
+                //     loader_data_project($(this).data("id"),$(this).data("menu")) 
+                // }); 
+                 
+                $(".icon-project").click(function(){  
+                    $(this).siblings(".selected").removeClass("selected");
+                    if($(this).hasClass("selected")){   
+                        $(this).removeClass("selected");
+                        $(".content-data[data-id='" + $(this).data("id") + "']").css("min-height","0");  
+                        $(".content-data[data-id='" + $(this).data("id") + "']").slideUp("slow"); 
+                        $(this).parents('.project').css("border-color","#e3e3e3");
+                        $("html, body").css("overflow","auto");
+                        $(".close-project[data-id='" + $(this).data("id") + "']").hide();
+                    }else{ 
+                        $(this).addClass("selected");
+                        if ($(window).width() > 400) {
+                            $(".content-data[data-id='" + $(this).data("id") + "']").css("max-height","calc(100vh - 15rem)"); 
+                            $(".content-data[data-id='" + $(this).data("id") + "']").css("min-height","calc(100vh - 15rem)");  
+                            $(".tab-content[data-id='" + $(this).data("id") + "']").css("height","calc(100vh - 15rem)"); 
+                            $("html, body").css("overflow","hidden");
+                            $(".content-data[data-id='" + $(this).data("id") + "']").on("mousewheel", function(e) {
+                                e.stopPropagation();
+                            });
+                            $(".close-project[data-id='" + $(this).data("id") + "']").show();
+                        }
+                        $(".content-data[data-id='" + $(this).data("id") + "']").slideDown("slow");  
+                        $(this).parents('.project').css("border-color","#9f9f9f");
+                        $("html, body").animate({ scrollTop: $(this).parents('.project').offset().top - 70 }, 300); 
+
+                        loader_data_project($(this).data("id"),$(this).data("menu")) 
+                        
+                    }
+                    $(this).parents('.project').scrollTop(0); 
+                })
+               
+                $(".close-project").click(function(){  
+                    var header = $(this).parents('.project'); 
+                    $(header).find(".icon-project.selected").trigger("click"); 
+                });
+                // $(".header").click(function(e){
+
+                //     var target = $(e.target);   
+                //     if (  target.closest('button').length  ) return;
+
+                //     if($(this).parent().parent().hasClass("show")){ 
+                //         $(this).parent().parent().removeClass("show");
+
+                //     }else{
+                //         $(this).parent().parent().addClass("show");
+
+                //     }
+
+                // }); 
+
+
+                // paging data
+                if(data["total"] == 0){
+                    $("#table-toko_info").html("Tidak ada data yang ditampilkan")
+                }else{
+                    $("#table-toko_info").html("Tampilkan " + (data["paging"] + 1) +" sampai " + (data["paging"] + data["totalresult"]) +" dari " + data["total"] + " data") ;
+                }
+                var page = Math.ceil(data["total"] / 10);
+                if(page == 0){ 
+                    paging = 1; 
+                }else{
+                    if(paging > page) load_paging(page)   
+                }
+                
+                
+                var page_html = `    
+                    <li class="dt-paging-button page-item"><a onclick="load_paging(${1})" class="page-link first" aria-controls="table-toko" aria-disabled="true" aria-label="First" data-dt-idx="first" tabindex="-1">«</a></li>
+                    <li class="dt-paging-button page-item"><a onclick="load_paging(${(paging == 1 ? paging : paging - 1)})" class="page-link previous" aria-controls="table-toko" aria-disabled="true" aria-label="Previous" data-dt-idx="previous" tabindex="-1">‹</a></li>
+                `;  
+
+                if(page > 5){
+                    if(paging < 3){
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == 1 ? "active" : "") + '"><a onclick="load_paging(1)" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">1</a></li>';
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == 2 ? "active" : "") + '"><a onclick="load_paging(2)" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">2</a></li>';
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == 3 ? "active" : "") + '"><a onclick="load_paging(3)" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">3</a></li>';
+                    }else if((paging + 2 ) > page){
+                        page_html += '<li class="dt-paging-button page-item disabled"><a class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">...</a></li>';
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == (page - 2) ? "active" : "") + '"><a onclick="load_paging('+ (page - 2) +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ (page - 2) +'</a></li>';
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == (page - 1) ? "active" : "") + '"><a onclick="load_paging('+ (page - 1) +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ (page - 1) +'</a></li>';
+                        page_html += '<li class="dt-paging-button page-item ' + (paging == page ? "active" : "") + '"><a onclick="load_paging('+ page +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ page +'</a></li>';
+                    }else{
+                        page_html += '<li class="dt-paging-button page-item disabled"><a class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">...</a></li>';
+                        page_html += '<li class="dt-paging-button page-item"><a onclick="load_paging('+ (paging - 1) +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ (paging - 1) +'</a></li>';
+                        page_html += '<li class="dt-paging-button page-item active"><a onclick="load_paging('+ paging +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ paging +'</a></li>';
+                        if(paging !== page)  page_html += '<li class="dt-paging-button page-item"><a onclick="load_paging('+ (paging + 1) +')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ (paging + 1) +'</a></li>';
+                    } 
+                    if((paging + 1 ) < page) page_html += '<li class="dt-paging-button page-item disabled"><a class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">...</a></li>';
+                    
+                }else{ 
+                    for(let i = 1; page + 1 > i;i++){
+                        if(paging == i){ 
+                            page_html += '<li class="dt-paging-button page-item active"><a onclick="load_paging('+i+')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ i +'</a></li>';
+                        }else{ 
+                            page_html += '<li class="dt-paging-button page-item"><a onclick="load_paging('+i+')" class="page-link" aria-controls="table-toko" aria-current="page" data-dt-idx="0">'+ i +'</a></li>';
+                        }
+                    }
+                }
+
+                page_html += `    
+                    <li class="dt-paging-button page-item"><a onclick="load_paging(${(paging == page ? paging : paging + 1)})" class="page-link next" aria-controls="table-toko" aria-disabled="true" aria-label="Next" data-dt-idx="next" tabindex="-1">›</a></li>
+                    <li class="dt-paging-button page-item"><a onclick="load_paging(${page})" class="page-link last" aria-controls="table-toko" aria-disabled="true" aria-label="Last" data-dt-idx="last" tabindex="-1">»</a></li>
+                `;
+                $("#paging-data").html(page_html);
+            },
+            error : function(xhr, textStatus, errorThrown){   
+                if (textStatus === 'abort') {
+                    // request AJAX dibatalkan, tidak perlu menampilkan error
+                    return;
+                }
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+    loader_datatable();
+    loader_data_project = function(ProjectId,type){ 
+         
+        $(".tab-content[data-id='"+ ProjectId+"']").hide() 
+        $(".loading-content[data-id='"+ ProjectId+"']").show()
+        $(".loading-content[data-id='"+ ProjectId+"']").parent().removeClass("d-none");
+        $.ajax({ 
+            dataType: "json",
+            method: "POST",
+            url: "<?= base_url() ?>action/get-data-project-tab", 
+            data:{
+                "type":type,
+                "ProjectId":ProjectId, 
+            },
+            success: function(data) {       
+                if(data["status"]===true){ 
+                    $(".tab-content[data-id='"+ ProjectId+"']").html(data["html"])  
+                    $("#tab-content-project-" + ProjectId).html(data["html"])  
+                }else{
+                    Swal.fire({
+                        icon: 'error',
+                        text: data, 
+                        confirmButtonColor: "#3085d6", 
+                    });
+                }
+                $(".tab-content[data-id='"+ ProjectId+"']").show() 
+                $(".loading-content[data-id='"+ ProjectId+"']").hide() 
+                $(".loading-content[data-id='"+ ProjectId+"']").parent().addClass("d-none"); 
+
+                $(".status-header[data-id='"+ ProjectId+"']").html(data["project"]["status"]) 
+                //update status  
+
+                //update notif survey
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='survey']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='survey']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='survey']").addClass(data["project"]["survey"])
+
+                //update notif sample
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='sample']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='sample']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='sample']").addClass(data["project"]["sample"])
+                //update notif penawaran
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='penawaran']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='penawaran']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='penawaran']").addClass(data["project"]["penawaran"])
+                //update notif invoice
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='invoice']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='invoice']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='invoice']").addClass(data["project"]["invoice"])
+                //update notif delivery
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pengiriman']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pengiriman']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pengiriman']").addClass(data["project"]["pengiriman"]) 
+                //update notif pembelian
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").addClass(data["project"]["pembelian"]);
+                //update notif keuangan
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").removeClass("active")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").removeClass("notif")
+                $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").addClass(data["project"]["keuangan"]);
+                //update notif opname, material, gaji
+                ["opname", "material", "gaji"].forEach(function(m) {
+                    if (data["project"][m] !== undefined) {
+                        $(".icon-project[data-id='"+ ProjectId+"'][data-menu='"+ m +"']").removeClass("active notif").addClass(data["project"][m]);
+                    }
+                });
+
+                // Hapus tooltip sebelumnya
+                var tooltipTriggerListOld = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerListOld.map(function (tooltipTriggerEl) {
+                    var tooltip = bootstrap.Tooltip.getInstance(tooltipTriggerEl);
+                    if (tooltip) {
+                        tooltip.dispose();
+                    }
+                });
+                $(".tooltip").remove(); 
+                // Buat tooltip baru
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    var tooltip = new bootstrap.Tooltip(tooltipTriggerEl);
+                    if (tooltipTriggerEl.innerText?.includes('top')) {
+                        tooltip.enable();
+                    }
+                    return tooltip;
+                });
+
+            },
+            error : function(xhr, textStatus, errorThrown){   
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }   
+    download_file = function(el){
+        var file = $(el).data('file'); 
+        window.open('<?= base_url("project/surveyfinish?file=") ?>' + file, '_blank');
+    }
+
+    // ***************** PROJECT *****************  
+    add_click = function(){ 
+        $.ajax({ 
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project", 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-project").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+            },
+            fail: function(xhr, textStatus, errorThrown){
+                alert('request failed');
+            }
+        });
+    }; 
+    edit_click = function(id,el){ 
+        $.ajax({ 
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project/" +id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-project").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+            },
+            fail: function(xhr, textStatus, errorThrown){
+                alert('request failed');
+            }
+        });
+    }; 
+    var IsUpdateStatus = [];
+    update_status = function(status,id,el){ 
+        if (IsUpdateStatus[id]) {
+            console.log("project survey cancel load");
+            return;
+        }  
+
+        IsUpdateStatus[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>action/update-project/" + id +  "/" + status, 
+            success: function(data) {     
+                IsUpdateStatus[id] = false;
+                $(el).html(old_text); 
+
+                loader_datatable();  
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                IsUpdateStatus[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };  
+    var isProcessingDelete;
+    delete_click = function(id,el){
+        // INSERT LOADER BUTTON
+        if (isProcessingDelete) {
+            return;
+        }  
+        isProcessingDelete = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus project ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-project/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        
+                        loader_datatable(); 
+                    }, 
+                });
+            }
+            isProcessingDelete = false;
+            $(el).html(old_text);
+        });
+    }  
+    var no_notif = 0;
+    produk_click = function(){ 
+        
+        $.ajax({ 
+            method: "POST",
+            url: "<?= base_url() ?>message/add-item-select", 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#add-item-select").modal("show");  
+                $(".tooltip").remove(); 
+            },
+            fail: function(xhr, textStatus, errorThrown){
+                alert('request failed');
+            }
+        });
+    }
+
+    // ***************** SURVEY PROJECT ***************** 
+    var isProcessingSurvey = [];
+    add_project_survey = function(id,el){
+        if (isProcessingSurvey[id]) {
+            console.log("project survey cancel load");
+            return;
+        }  
+
+        isProcessingSurvey[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-survey/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-survey").modal("show"); 
+
+                $(".tooltip").remove(); 
+                isProcessingSurvey[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSurvey[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+    var isProcessingSurveyEdit = [];
+    edit_project_Survey = function(ref,id,el){ 
+          // INSERT LOADER BUTTON
+        if (isProcessingSampleEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSurveyEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-survey/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-survey").modal("show"); 
+
+                $(".tooltip").remove(); 
+                isProcessingSurveyEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSurveyEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+    var isProcessingSurveyPrint = []; 
+    print_project_Survey = function(ref,id,el){ 
+        window.open('<?= base_url("print/project/survey/") ?>' + id, '_blank');
+    };
+    
+    var isProcessingSurveyDelete = [];
+    delete_project_Survey = function(ref,id,el){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingSurveyDelete[id]) {
+            return;
+        }  
+        isProcessingSurveyDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus survey ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-survey/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"survey"); 
+                    }, 
+                });
+            }
+            isProcessingSurveyDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+    var isProcessingSurveyFinish = [];
+    add_project_survey_finish = function(ref,id,el){
+        if (isProcessingSurveyFinish[id]) {
+            console.log("project survey cancel load");
+            return;
+        }  
+
+        isProcessingSurveyFinish[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-survey-finish/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-finish-survey").modal("show"); 
+
+                $(".tooltip").remove(); 
+                isProcessingSurveyFinish[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSurveyFinish[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    } 
+    var isProcessingSurveyFinishEdit = [];
+    edit_project_Survey_finish = function(ref,id,el){
+        if (isProcessingSurveyFinishEdit[id]) {
+            console.log("project survey cancel load");
+            return;
+        }  
+        isProcessingSurveyFinishEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-survey-finish/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-finish-survey").modal("show"); 
+
+                $(".tooltip").remove(); 
+                isProcessingSurveyFinishEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSurveyFinishEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+
+    // ***************** SAMPLE PROJECT *****************
+    var isProcessingSample = [];
+    add_project_sample =  function(id,el,ref = 0,type = "Sample"){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingSample[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSample[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-sample/" + id, 
+            data: {
+                "RefId" : ref,
+                "Type" : type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-sample").modal("show"); 
+                $(".tooltip").remove(); 
+ 
+                isProcessingSample[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSample[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+
+    var isProcessingSampleEdit = [];
+    edit_project_sample  = function(ref,id,el){ 
+        // INSERT LOADER BUTTON
+        if (isProcessingSampleEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSampleEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-sample/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-sample").modal("show"); 
+
+                $(".tooltip").remove(); 
+                isProcessingSampleEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSampleEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+
+    var isProcessingSampleDelete = []; 
+    delete_project_sample = function(ref,id,el){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingSampleDelete[id]) {
+            return;
+        }  
+        isProcessingSampleDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus sample ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-sample/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"sample"); 
+                    }, 
+                });
+            }
+            isProcessingSampleDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+
+    var isProcessingSampleUpdate = [];
+    sample_project_update_delivery =function(ref,id,el,status){
+         // INSERT LOADER BUTTON
+         if (isProcessingSampleUpdate[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSampleUpdate[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            data:{
+                status : status,
+            },
+            url: "<?= base_url() ?>action/update-data-sample-delivery/" + id, 
+            success: function(data) {  
+                if(status == 1){ 
+                    Swal.fire({
+                        title: "Active!",
+                        text: "Mode pengiriman berhasil diaktifkan",
+                        icon: "success",
+                        confirmButtonColor: "#3085d6",
+                    });  
+                }else{
+                    Swal.fire({
+                        title: "Deactive!",
+                        text: "Mode pengiriman berhasil dinonaktifkan",
+                        icon: "success",
+                        confirmButtonColor: "#3085d6",
+                    });  
+                }
+                loader_data_project(ref,"sample"); 
+                isProcessingSampleUpdate[id] = false;
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSampleUpdate[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    // ***************** SPH / PENAWARAN PROJECT ***************** 
+    var isProcessingSph = [];
+    add_project_sph = function(id,el,ref = 0,type = "Sample"){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingSph[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSph[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-sph/" + id, 
+            data: {
+                "RefId" : ref,
+                "Type" : type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-sph").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingSph[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSph[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+
+    var isProcessingSphPrint = [];
+    print_project_sph = function(ref,id,el,type = 1){  
+        $("#modal-print-penawaran").modal("show");
+        $("#modal-print-penawaran").data("id",id)
+       // window.open('<?= base_url("print/project/sph/") ?>' + id + "/" + type, '_blank');
+    };
+
+    var isProcessingSphEdit = [];
+    edit_project_sph = function(ref,id,el){ 
+          // INSERT LOADER BUTTON
+        if (isProcessingSphEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingSphEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-sph/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-sph").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingSphEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingSphEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+    
+    var isProcessingSphDelete = [];
+    delete_project_sph = function(ref,id,el){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingSphDelete[id]) {
+            return;
+        }  
+        isProcessingSphDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus penawaran ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-penawaran/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"penawaran"); 
+                    }, 
+                });
+            }
+            isProcessingSphDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+
+    $("#btn-print-sph").click(function(i){ 
+        $.redirect('<?= base_url("print/project/sph/") ?>' +  $("#modal-print-penawaran").data("id"),  {
+            kertas: $("#SphPrintFormat").val(),
+            image: $('input[name="SphPrintImage"]:checked').val(),
+            total: $('input[name="SphPrintTotal"]:checked').val(),
+        },
+        "GET",'_blank');
+        $("#modal-print-penawaran").modal("hide"); 
+    })
+     
+   
+    // ***************** PEMBELIAN PROJECT *****************
+    var  isProcessingPo = [];
+    add_project_po = function(id,el){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingPo[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPo[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-po/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-po").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPo[id] = false;
+                $(el).html(old_text);
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPo[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+
+    var isProcessingPOEdit = [];
+    edit_project_po = function(ref,id,el){ 
+          // INSERT LOADER BUTTON
+          if (isProcessingPOEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPOEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-po/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-po").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPOEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPOEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+    delete_project_po = function(ref,id,el){
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus Pembelian ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-po/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"pembelian"); 
+                    }, 
+                });
+            } 
+        });
+    }
+ 
+    print_project_po_a4 = function(ref,id,el){  
+        $("#modal-print-po").modal("show");
+        $("#modal-print-po").data("id",id) 
+    };
+    
+    $("#btn-print-po").click(function(i){ 
+        $.redirect('<?= base_url("print/project/po/") ?>' +  $("#modal-print-po").data("id"),  {
+            kertas: $("#POPrintFormat").val(),
+            image: $('input[name="POPrintImage"]:checked').val(),
+            total: $('input[name="POPrintTotal"]:checked').val(),
+            price: $('input[name="POPrintPrice"]:checked').val(),
+        },
+        "GET",'_blank');
+        $("#modal-print-po").modal("hide");
+        
+    })
+    print_project_po_a5 = function(ref,id,el){ 
+        window.open('<?= base_url("print/project/poA5/") ?>' + id, '_blank');
+    };
+ 
+    // ***************** INVOICE PROJECT *****************
+    var isProcessingInvoice= [];
+    add_project_invoice = function(id,el,refid = 0,type = "penawaran"){
+        // INSERT LOADER BUTTON
+        if (isProcessingPo[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPo[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-invoice/" + id, 
+            data: {
+                "RefId" : refid,
+                "Type" : type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-invoice").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPo[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPo[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+ 
+    var isProcessingInvoiceEdit = [];
+    edit_project_invoice = function(ref,id,el){ 
+          // INSERT LOADER BUTTON
+          if (isProcessingInvoiceEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingInvoiceEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-invoice/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-invoice").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingInvoiceEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingInvoiceEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+
+
+    var isProcessingInvoiceDelete = [];
+    delete_project_invoice = function(ref,id,el){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingInvoiceDelete[id]) {
+            return;
+        }  
+        isProcessingInvoiceDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus Invoice ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-invoice/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"invoice"); 
+                    }, 
+                });
+            }
+            isProcessingInvoiceDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    }; 
+    print_project_invoice = function(ref,id,el){  
+        $("#modal-print-invoice").modal("show");
+        $("#modal-print-invoice").data("id",id) 
+    };  
+
+    $("#btn-print-invoice").click(function(i){ 
+        $.redirect('<?= base_url("print/project/invoice/") ?>' +  $("#modal-print-invoice").data("id"),  {
+            kertas: $("#InvPrintFormat").val(),
+            image: $('input[name="InvPrintImage"]:checked').val(),
+            total: $('input[name="InvPrintTotal"]:checked').val(),
+        },
+        "GET",'_blank');
+        $("#modal-print-invoice").modal("hide");
+        
+    })
+ 
+    var isProcessingInvoiceUpdate = [];
+    invoice_project_update_delivery =function(ref,id,el,status){
+         // INSERT LOADER BUTTON
+         if (isProcessingInvoiceUpdate[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingInvoiceUpdate[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            data:{
+                status : status,
+            },
+            url: "<?= base_url() ?>action/update-data-invoice-delivery/" + id, 
+            success: function(data) {  
+                if(status == 1){ 
+                    Swal.fire({
+                        title: "Active!",
+                        text: "Mode pengiriman berhasil diaktifkan",
+                        icon: "success",
+                        confirmButtonColor: "#3085d6",
+                    });  
+                }else{
+                    Swal.fire({
+                        title: "Deactive!",
+                        text: "Mode pengiriman berhasil dinonaktifkan",
+                        icon: "success",
+                        confirmButtonColor: "#3085d6",
+                    });  
+                }
+                loader_data_project(ref,"invoice"); 
+                isProcessingInvoiceUpdate[id] = false;
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingInvoiceUpdate[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+    var isProcessingInvoicePayment = [];
+    add_project_payment = function(ref,id,el,type){
+        // INSERT LOADER BUTTON
+        if (isProcessingInvoicePayment[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingInvoicePayment[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-payment/" + id, 
+            data:{
+                type:type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-payment").modal("show");  
+                $(".tooltip").remove(); 
+
+                isProcessingInvoicePayment[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingInvoicePayment[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+    
+    var isProcessingPaymentEdit = [];
+    edit_project_payment  = function(ref,id,el,type){ 
+         // INSERT LOADER BUTTON
+         if (isProcessingPaymentEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPaymentEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-payment/" + id,  
+            data:{
+                type:type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-payment").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPaymentEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPaymentEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+     
+    var isProcessingPaymentDelete = [];
+    delete_project_payment  = function(ref,id,el,type){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingInvoiceDelete[id]) {
+            return;
+        }  
+        isProcessingInvoiceDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus Payment ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-project-payment/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });    
+                        loader_data_project(ref,type)  
+                    }, 
+                });
+            }
+            isProcessingInvoiceDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+
+    print_project_payment = function(ref,id,el){ 
+        //window.open('<?= base_url("print/project/paymentA5/") ?>' + id, '_blank');
+        $("#modal-print-payment").modal("show");
+        $("#modal-print-payment").data("id",id) 
+    }
+
+    var isProcessingPaymentRequest = [];
+    request_project_payment = function(ref,id,el,menu){
+        // INSERT LOADER BUTTON
+        if (isProcessingPaymentRequest[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPaymentRequest[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/request-project-payment/" + id,  
+            data:{
+                type:menu
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-request-payment").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPaymentRequest[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPaymentRequest[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+    var isProcessingPaymentRequestEdit = [];
+    request_project_payment_edit = function(ref,id,el,menu){
+        // INSERT LOADER BUTTON
+        if (isProcessingPaymentRequestEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingPaymentRequestEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/request-project-payment-edit/" + id,  
+            data:{
+                type:menu
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-request-payment-edit").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingPaymentRequestEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingPaymentRequestEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    var isProcessingPaymentRequestDelete = [];
+    request_project_payment_delete = function(ref,id,el,type){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingPaymentRequestDelete[id]) {
+            return;
+        }  
+        isProcessingPaymentRequestDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus permohonan ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-project-request-payment/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });    
+                        if(type == "delivery") { 
+                            loader_data_project(ref,"pengiriman")  
+                        }else{
+
+                            loader_data_project(ref,type)  
+                        }
+                    }, 
+                });
+            }
+            isProcessingPaymentRequestDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+     
+    $("#btn-print-payment").click(function(i){ 
+        $.redirect('<?= base_url("print/project/payment/") ?>' +  $("#modal-print-payment").data("id"),  {
+            kertas: $("#PaymentPrintFormat").val(),
+            image: $('input[name="PaymentPrintImage"]:checked').val(),
+            total: $('input[name="PaymentPrintTotal"]:checked').val(),
+        },
+        "GET",'_blank');
+        $("#modal-print-payment").modal("hide");
+        
+    })
+    var isProcessingInvoiceProforma = [];
+    proforma_project_invoice  = function(ref,id,el){
+        // INSERT LOADER BUTTON
+        if (isProcessingInvoiceProforma[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingInvoiceProforma[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-proforma/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-proforma").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingInvoiceProforma[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingInvoiceProforma[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    } 
+
+    var isProcessingProformaEdit = [];
+    edit_project_proforma  = function(ref,id,el){ 
+         // INSERT LOADER BUTTON
+         if (isProcessingProformaEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingProformaEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-proforma/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-proforma").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingProformaEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingProformaEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+    print_project_proforma = function(ref,id,el){ 
+        window.open('<?= base_url("print/project/proformaA5/") ?>' + id, '_blank');
+    }
+    
+    send_project_payment  = function(ref,id,el){
+        // INSERT LOADER BUTTON
+        if (isProcessingInvoicePayment[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingInvoicePayment[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-payment/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-payment").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingInvoicePayment[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingInvoicePayment[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    show_project_payment = function(ref,id,pay_id,el,type){ 
+        if(type == "sample"){
+            var urlpayment = ref + "/sample/";
+        }
+        if(type == "invoice"){
+            var urlpayment = ref + "/invoice/";
+        }
+        if(type == "delivery"){
+            var urlpayment = ref + "/delivery/";
+        }
+        if(type == "pembelian"){
+            var urlpayment = ref + "/pembelian/";
+        }
+        $.ajax({
+            type: "GET",
+            url: "<?= base_url("assets/images/payment/") ?>" + urlpayment + "/" + pay_id + ".png",
+            success: function() {
+                Swal.fire({ 
+                    html: "<img src='<?= base_url("assets/images/payment/") ?>" + urlpayment + "/" + pay_id + ".png' style='width:500px;'>", 
+                    confirmButtonColor: "#3085d6", 
+                }); 
+                return;
+            },
+            error: function() { 
+                $.ajax({
+                    type: "GET",
+                    url: "<?= base_url("assets/images/payment/") ?>" + urlpayment + "/" + pay_id + ".jpg",
+                    success: function() {
+                        Swal.fire({ 
+                            html: "<img src='<?= base_url("assets/images/payment/") ?>" + urlpayment + "/" + pay_id + ".jpg' style='width:500px;'>", 
+                            confirmButtonColor: "#3085d6", 
+                        }); 
+                    },
+                    error: function() { 
+
+                    }
+                });
+            }
+        }); 
+    }
+
+    print_project_delivery  = function(ref,id,el){ 
+        window.open('<?= base_url("print/project/deliveryA5/") ?>' + id, '_blank');
+    }
+
+    var isProcessingDelivery = [];
+    add_project_delivery  = function(ref,id,el,type){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingDelivery[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDelivery[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-delivery/" + id, 
+            data:{
+                type:type
+            },
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-delivery").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingDelivery[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDelivery[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    var isProcessingDeliveryEdit = [];
+    edit_project_delivery = function(ref,id,el){
+        // INSERT LOADER BUTTON
+        if (isProcessingDeliveryEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDeliveryEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-delivery/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-delivery").modal("show"); 
+                $(".tooltip").remove(); 
+
+                isProcessingDeliveryEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDeliveryEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    delete_project_delivery = function(ref,id,el){  
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus pengiriman ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-data-delivery/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });  
+                        loader_data_project(ref,"invoice"); 
+                    }, 
+                });
+            }
+            isProcessingInvoiceDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    };
+
+    var isProcessingDeliveryProses = [];
+    delivery_project_proses = function(ref,id,el){ 
+          // INSERT LOADER BUTTON
+        if (isProcessingDeliveryProses[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDeliveryProses[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-proses-delivery/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-proses-delivery").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }; 
+    delivery_proses_show = function(id,el){ 
+        $.ajax({
+            type: "GET",
+            url: "<?= base_url("assets/images/delivery/") ?>" + id + "/proses.png",
+            success: function() {
+                Swal.fire({ 
+                    html: "<img src='<?= base_url("assets/images/delivery/") ?>" + id + "/proses.png' style='width:500px;'>", 
+                    confirmButtonColor: "#3085d6", 
+                }); 
+                return;
+            },
+            error: function() { 
+                $.ajax({
+                    type: "GET",
+                    url: "<?= base_url("assets/images/delivery/") ?>" + id + "/proses.jpg",
+                    success: function() {
+                        Swal.fire({ 
+                            html: "<img src='<?= base_url("assets/images/delivery/") ?>" + id + "/proses.jpg' style='width:500px;'>", 
+                            confirmButtonColor: "#3085d6", 
+                        }); 
+                    },
+                    error: function() { 
+
+                    }
+                });
+            }
+        }); 
+    }
+    delivery_proses_edit = function(id,el){
+        if (isProcessingDeliveryProses[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDeliveryProses[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-proses-delivery/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-proses-delivery").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    } 
+    var isProcessingDeliveryEdit = [];
+    delivery_project_finish =  function(ref,id,el){  
+         // INSERT LOADER BUTTON
+        if (isProcessingDeliveryEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDeliveryEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/add-finish-delivery/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-finish-delivery").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+
+                isProcessingDeliveryEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDeliveryEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    };
+
+    delivery_finish_show = function(id,el){ 
+        $.ajax({
+            type: "GET",
+            url: "<?= base_url("assets/images/delivery/") ?>" + id + "/finish.png",
+            success: function() {
+                Swal.fire({ 
+                    html: "<img src='<?= base_url("assets/images/delivery/") ?>" + id + "/finish.png' style='width:500px;'>", 
+                    confirmButtonColor: "#3085d6", 
+                }); 
+                return;
+            },
+            error: function() { 
+                $.ajax({
+                    type: "GET",
+                    url: "<?= base_url("assets/images/delivery/") ?>" + id + "/finish.jpg",
+                    success: function() {
+                        Swal.fire({ 
+                            html: "<img src='<?= base_url("assets/images/delivery/") ?>" + id + "/finish.jpg' style='width:500px;'>", 
+                            confirmButtonColor: "#3085d6", 
+                        }); 
+                    },
+                    error: function() { 
+
+                    }
+                });
+            }
+        }); 
+    }
+
+    delivery_finish_edit = function(id,el){
+        if (isProcessingDeliveryProses[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+        isProcessingDeliveryProses[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-finish-delivery/" + id, 
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-finish-delivery").modal("show"); 
+                
+                $(".tooltip").remove(); 
+
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDeliveryProses[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+
+    
+    var isProcessingAccounting = [];
+    add_project_accounting  = function(id,el,group){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingDelivery[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+
+        isProcessingDelivery[id] = true;
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({
+            method: "POST",
+            url: "<?= base_url() ?>message/add-project-accounting/" + id + "/" + group,  
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-add-accounting").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+
+                isProcessingDelivery[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingDelivery[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    } 
+
+    var isProcessingAccountingEdit = [];
+    edit_project_accounting  = function(ref,id,el,group){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingAccountingEdit[id]) {
+            console.log("project sph cancel load");
+            return;
+        }  
+
+        isProcessingAccountingEdit[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        $.ajax({  
+            method: "POST",
+            url: "<?= base_url() ?>message/edit-project-accounting/" + id + "/" + group,  
+            success: function(data) {  
+                $("#modal-message").html(data);
+                $("#modal-edit-accounting").modal("show"); 
+
+                
+                $(".tooltip").remove(); 
+
+                isProcessingAccountingEdit[id] = false;
+                $(el).html(old_text); 
+            },
+            error: function(xhr, textStatus, errorThrown){ 
+                isProcessingAccountingEdit[id] = false;
+                $(el).html(old_text); 
+
+                Swal.fire({
+                    icon: 'error',
+                    text: xhr["responseJSON"]['message'], 
+                    confirmButtonColor: "#3085d6", 
+                });
+            }
+        });
+    }
+ 
+    var isProcessingAccountingDelete = [];
+    delete_project_accounting  = function(ref,id,el,group){ 
+         // INSERT LOADER BUTTON
+        if (isProcessingAccountingDelete[id]) {
+            return;
+        }  
+        isProcessingAccountingDelete[id] = true; 
+        let old_text = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm pe-2" aria-hidden="true"></span><span class="ps-2" role="status"></span>');
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Anda yakin ingin menghapus data ini...???",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Yakin Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: "<?= base_url() ?>action/delete-project-accounting/" + id, 
+                    success: function(data) { 
+                        Swal.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success",
+                            confirmButtonColor: "#3085d6",
+                        });   
+                        
+                        loader_data_project(ref,'keuangan')  
+                    }, 
+                });
+            }
+            isProcessingAccountingDelete[id] = false;
+            $(el).html(old_text); 
+        });
+    }
+
+    function openProjectModal(url, modalSelector, el) {
+        let oldHtml = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm"></span>');
+        $.ajax({
+            method: "POST",
+            url: url,
+            success: function(data) {
+                $("#modal-message").html(data);
+                $(modalSelector).modal("show");
+                $(".tooltip").remove();
+                $(el).html(oldHtml);
+            },
+            error: function(xhr) {
+                $(el).html(oldHtml);
+                Swal.fire({
+                    icon: 'error',
+                    text: (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal memuat form',
+                    confirmButtonColor: "#3085d6"
+                });
+            }
+        });
+    }
+
+    function deleteProjectItem(url, projectId, tabName) {
+        Swal.fire({
+            title: "Yakin ingin menghapus?",
+            text: "Data yang dihapus tidak dapat dikembalikan.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: url,
+                    success: function() {
+                        Swal.fire({ title: "Terhapus!", text: "Data berhasil dihapus.", icon: "success", timer: 1300, showConfirmButton: false });
+                        loader_data_project(projectId, tabName);
+                    }
+                });
+            }
+        });
+    }
+
+    // OPNAME
+    add_project_opname = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-opname/" + id, "#modal-project-opname", el); }
+    edit_project_opname = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-opname/" + id, "#modal-project-opname", el); }
+    delete_project_opname = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-opname/" + id, ref, "opname"); }
+
+    // MATERIAL PURCHASE
+    add_project_material_purchase = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-material-purchase/" + id, "#modal-project-material-purchase", el); }
+    edit_project_material_purchase = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-material-purchase/" + id, "#modal-project-material-purchase", el); }
+    delete_project_material_purchase = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-material-purchase/" + id, ref, "material"); }
+
+    // MATERIAL USAGE
+    add_project_material_usage = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-material-usage/" + id, "#modal-project-material-usage", el); }
+    edit_project_material_usage = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-material-usage/" + id, "#modal-project-material-usage", el); }
+    delete_project_material_usage = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-material-usage/" + id, ref, "material"); }
+
+    // GAJI TUKANG
+    add_project_payroll = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-payroll/" + id, "#modal-project-payroll", el); }
+    edit_project_payroll = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-payroll/" + id, "#modal-project-payroll", el); }
+    delete_project_payroll = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-payroll/" + id, ref, "gaji"); }
+</script>
+
+<script>
+    // FILTER GROUP
+    $("#searchdatafilter").click(function(){
+        if($(this).parent().hasClass("active")){
+            $(this).parent().removeClass("active");
+        }else{ 
+            $(this).parent().addClass("active"); 
+            var ele = $(this);
+            $(document).on('click', function(event) { 
+                if (!$(event.target).closest(ele).length  && !$(event.target).closest(".filter-data").length  && !$(event.target).closest(".filter-list").length) {
+                    $(ele).parent().removeClass('active');
+                }
+            });
+        }
+    })
+    $(".filter-data .list-group-item").hover(function(){ 
+        $(".filter-list[data-value='" +  $(this).find("span").html() + "'").show();
+        $(".filter-list[data-value='" +  $(this).find("span").html() + "'").css("top",$(this).position()["top"] + 30)  
+    }, function () {  
+        if (!$(".filter-list[data-value='" +  $(this).find("span").html() + "'").is(':hover')) { 
+            
+            $(".filter-list[data-value='" +  $(this).find("span").html() + "'").hide();
+        }else{
+            var ele = $(this);
+            $(".filter-list[data-value='" +  $(this).find("span").html() + "'").hover(function() { 
+                $(this).show();
+            }, function() { 
+                if (!$(ele).is(':hover') && !$(this).is(':hover')) {
+                    $(this).hide();
+                }
+            }); 
+        }
+    }); 
+    function tambahArray(filter_arr, namaGrup, nilai) {
+        if (!filter_arr[namaGrup]) {
+            filter_arr[namaGrup] = [];
+        }
+        filter_arr[namaGrup].push(nilai);  
+    } 
+    function hapusArray(filter_arr, namaGrup, nilai) {
+        if (filter_arr[namaGrup]) {
+            var index = filter_arr[namaGrup].indexOf(nilai);
+            if (index !== -1) {
+            filter_arr[namaGrup].splice(index, 1);
+            }
+        } 
+    } 
+    function load_badge(){
+        (filter_arr["store"].length === 0 ?  $("#badge-store").html("") : $("#badge-store").html(filter_arr["store"].length));
+        (filter_arr["kategori"].length === 0 ?  $("#badge-kategori").html("") : $("#badge-kategori").html(filter_arr["kategori"].length));
+        (filter_arr["user"].length === 0 ? $("#badge-user").html("") : $("#badge-user").html(filter_arr["user"].length));
+        (filter_arr["status"].length === 0 ? $("#badge-status").html("") : $("#badge-status").html(filter_arr["status"].length));
+
+        //var total = parseInt(filter_arr["store"].length) + parseInt(filter_arr["kategori"].length) + parseInt(filter_arr["user"].length) + parseInt(filter_arr["status"].length)
+        let total = parseInt(filter_arr["store"].length) + parseInt(filter_arr["kategori"].length) + parseInt(filter_arr["user"].length) + parseInt(filter_arr["status"].length);
+        (total === 0 ?  $("#searchdatafilter").val("") : $("#searchdatafilter").val(String(total) + " dipilih"));
+        loader_datatable();
+    }
+
+    $('.form-check-input.filter-array').on('change', function() {
+        if ($(this).is(':checked')) {
+            tambahArray(filter_arr,$(this).data("group"), $(this).data("value"));  
+        } else {
+            hapusArray(filter_arr,$(this).data("group"), $(this).data("value")); 
+        } 
+        load_badge();
+    });
+
+    // FILTER TANGGAL
+    $('#searchdatadate').daterangepicker({  
+        autoUpdateInput: false,
+        locale: {
+            format: 'DD MMMM YYYY',
+            cancelLabel: 'Reset'
+        }
+    });
+    $('#searchdatadate').on('apply.daterangepicker', function(ev, picker) {
+        $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
+        $(this).data("start",picker.startDate.format('YYYY/MM/DD'))
+        $(this).data("end",picker.endDate.format('YYYY/MM/DD'))
+        loader_datatable();
+    }).on('cancel.daterangepicker', function(ev, picker) {
+        $(this).val('');
+        $(this).data("start","")
+        $(this).data("end","")
+        loader_datatable();
+    });
+
+     // FILTER SEARCH
+    $("#searchdataproject").keyup(function(){
+        loader_datatable();
+    })
+</script>
 
 
 <?php $this->endSection(); ?>

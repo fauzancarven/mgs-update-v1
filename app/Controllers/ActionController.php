@@ -635,6 +635,110 @@ class ActionController extends BaseController
             echo $models->delete_data_accounting($id);   
         }
     }
+
+    public function project_opname_add($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectOpnameModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->insert_opname($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_opname_edit($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectOpnameModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->update_opname($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_opname_delete($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectOpnameModel();
+        if ($request->getMethod(true) === 'POST') {
+            echo $models->delete_opname($id);
+        }
+    }
+
+    public function project_material_purchase_add($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->insert_purchase($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_material_purchase_edit($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->update_purchase($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_material_purchase_delete($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            echo $models->delete_purchase($id);
+        }
+    }
+
+    public function project_material_usage_add($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->insert_usage($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_material_usage_edit($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->update_usage($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_material_usage_delete($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectMaterialModel();
+        if ($request->getMethod(true) === 'POST') {
+            echo $models->delete_usage($id);
+        }
+    }
+
+    public function project_payroll_add($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectPayrollModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->insert_payroll($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_payroll_edit($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectPayrollModel();
+        if ($request->getMethod(true) === 'POST') {
+            $postData = $request->getPost();
+            $models->update_payroll($id, $postData);
+            echo json_encode(["status" => true]);
+        }
+    }
+    public function project_payroll_delete($id){
+        $request = Services::request();
+        $models = new \App\Models\ProjectPayrollModel();
+        if ($request->getMethod(true) === 'POST') {
+            echo $models->delete_payroll($id);
+        }
+    }
     
     public function lampiran_add(){
         $request = Services::request();

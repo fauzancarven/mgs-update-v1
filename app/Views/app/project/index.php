@@ -932,10 +932,16 @@
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").removeClass("active")
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").removeClass("notif")
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='pembelian']").addClass(data["project"]["pembelian"]);
-                //update notif pembelian
+                //update notif keuangan
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").removeClass("active")
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").removeClass("notif")
                 $(".icon-project[data-id='"+ ProjectId+"'][data-menu='keuangan']").addClass(data["project"]["keuangan"]);
+                //update notif opname, material, gaji
+                ["opname", "material", "gaji"].forEach(function(m) {
+                    if (data["project"][m] !== undefined) {
+                        $(".icon-project[data-id='"+ ProjectId+"'][data-menu='"+ m +"']").removeClass("active notif").addClass(data["project"][m]);
+                    }
+                });
 
                 // Hapus tooltip sebelumnya
                 var tooltipTriggerListOld = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
@@ -2693,6 +2699,73 @@
             $(el).html(old_text); 
         });
     }
+
+    function openProjectModal(url, modalSelector, el) {
+        let oldHtml = $(el).html();
+        $(el).html('<span class="spinner-border spinner-border-sm"></span>');
+        $.ajax({
+            method: "POST",
+            url: url,
+            success: function(data) {
+                $("#modal-message").html(data);
+                $(modalSelector).modal("show");
+                $(".tooltip").remove();
+                $(el).html(oldHtml);
+            },
+            error: function(xhr) {
+                $(el).html(oldHtml);
+                Swal.fire({
+                    icon: 'error',
+                    text: (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Gagal memuat form',
+                    confirmButtonColor: "#3085d6"
+                });
+            }
+        });
+    }
+
+    function deleteProjectItem(url, projectId, tabName) {
+        Swal.fire({
+            title: "Yakin ingin menghapus?",
+            text: "Data yang dihapus tidak dapat dikembalikan.",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            confirmButtonText: "Ya, Hapus!"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    dataType: "json",
+                    method: "POST",
+                    url: url,
+                    success: function() {
+                        Swal.fire({ title: "Terhapus!", text: "Data berhasil dihapus.", icon: "success", timer: 1300, showConfirmButton: false });
+                        loader_data_project(projectId, tabName);
+                    }
+                });
+            }
+        });
+    }
+
+    // OPNAME
+    add_project_opname = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-opname/" + id, "#modal-project-opname", el); }
+    edit_project_opname = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-opname/" + id, "#modal-project-opname", el); }
+    delete_project_opname = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-opname/" + id, ref, "opname"); }
+
+    // MATERIAL PURCHASE
+    add_project_material_purchase = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-material-purchase/" + id, "#modal-project-material-purchase", el); }
+    edit_project_material_purchase = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-material-purchase/" + id, "#modal-project-material-purchase", el); }
+    delete_project_material_purchase = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-material-purchase/" + id, ref, "material"); }
+
+    // MATERIAL USAGE
+    add_project_material_usage = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-material-usage/" + id, "#modal-project-material-usage", el); }
+    edit_project_material_usage = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-material-usage/" + id, "#modal-project-material-usage", el); }
+    delete_project_material_usage = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-material-usage/" + id, ref, "material"); }
+
+    // GAJI TUKANG
+    add_project_payroll = function(id, el) { openProjectModal("<?= base_url() ?>message/add-project-payroll/" + id, "#modal-project-payroll", el); }
+    edit_project_payroll = function(ref, id, el) { openProjectModal("<?= base_url() ?>message/edit-project-payroll/" + id, "#modal-project-payroll", el); }
+    delete_project_payroll = function(ref, id, el) { deleteProjectItem("<?= base_url() ?>action/delete-project-payroll/" + id, ref, "gaji"); }
 </script>
 
 <script>

@@ -163,9 +163,17 @@ $version = "V2.1";
 
 
                 <li class="sidebar-menu-group-title">Sales</li>
-                <li>
+                <!-- <li>
                     <a href="<?= base_url(); ?>admin/sales/project">
                         <iconify-icon icon="cuida:subtask-outline"
+                            class="menu-icon">
+                        </iconify-icon>
+                        <span>Project</span>
+                    </a>
+                </li> -->
+                <li>
+                    <a href="<?= base_url(); ?>admin/sales/project-keuangan">
+                        <iconify-icon icon="solar:wallet-money-outline"
                             class="menu-icon">
                         </iconify-icon>
                         <span>Project</span>

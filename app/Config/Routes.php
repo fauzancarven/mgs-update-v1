@@ -27,6 +27,20 @@ $routes->get('/admin/paymentrequest', 'AdminController::paymentrequest', ['filte
 $routes->get('/admin/bukubesar', 'AccountingController::bukubesar', ['filter' => 'login']);
 
 $routes->get('/admin/sales/project', 'AdminController::project', ['filter' => 'login']);
+$routes->get('/admin/sales/project-keuangan', 'ProjectKeuanganController::index', ['filter' => 'login']);
+$routes->post('/project-v2/list', 'ProjectKeuanganController::list', ['filter' => 'login']);
+$routes->post('/project-v2/project/save', 'ProjectKeuanganController::save_project', ['filter' => 'login']);
+$routes->post('/project-v2/project/delete/(:num)', 'ProjectKeuanganController::delete_project/$1', ['filter' => 'login']);
+$routes->post('/project-v2/detail/(:num)', 'ProjectKeuanganController::detail/$1', ['filter' => 'login']);
+$routes->post('/project-v2/rekening/save/(:num)', 'ProjectKeuanganController::save_rekening/$1', ['filter' => 'login']);
+$routes->post('/project-v2/rekening/delete/(:num)/(:num)', 'ProjectKeuanganController::delete_rekening/$1/$2', ['filter' => 'login']);
+$routes->post('/project-v2/mutasi/save/(:num)', 'ProjectKeuanganController::save_mutasi/$1', ['filter' => 'login']);
+$routes->post('/project-v2/mutasi/delete/(:num)', 'ProjectKeuanganController::delete_mutasi/$1', ['filter' => 'login']);
+$routes->post('/project-v2/expense/save/(:num)', 'ProjectKeuanganController::save_expense/$1', ['filter' => 'login']);
+$routes->post('/project-v2/expense/delete/(:num)', 'ProjectKeuanganController::delete_expense/$1', ['filter' => 'login']);
+$routes->post('/project-v2/progress/save/(:num)', 'ProjectKeuanganController::save_progress/$1', ['filter' => 'login']);
+$routes->post('/project-v2/progress/delete/(:num)', 'ProjectKeuanganController::delete_progress/$1', ['filter' => 'login']);
+$routes->get('/project-v2/export-pdf/(:num)', 'ProjectKeuanganController::export_pdf/$1', ['filter' => 'login']);
 $routes->get('/admin/sales/survey', 'AdminController::survey', ['filter' => 'login']);
 $routes->get('/admin/sales/sample', 'AdminController::sample', ['filter' => 'login']);
 $routes->get('/admin/sales/penawaran-new', 'AdminController::penawaran_new', ['filter' => 'login']);
@@ -175,6 +189,22 @@ $routes->post('/action/add-data-project-accounting/(:num)', 'ActionController::p
 $routes->post('/action/edit-data-project-accounting/(:num)', 'ActionController::project_accounting_edit/$1', ['filter' => 'login']);  
 $routes->post('/action/delete-project-accounting/(:num)', 'ActionController::project_accounting_delete/$1', ['filter' => 'login']);  
 
+$routes->post('/action/add-data-project-opname/(:num)', 'ActionController::project_opname_add/$1', ['filter' => 'login']);
+$routes->post('/action/edit-data-project-opname/(:num)', 'ActionController::project_opname_edit/$1', ['filter' => 'login']);
+$routes->post('/action/delete-project-opname/(:num)', 'ActionController::project_opname_delete/$1', ['filter' => 'login']);
+
+$routes->post('/action/add-data-project-material-purchase/(:num)', 'ActionController::project_material_purchase_add/$1', ['filter' => 'login']);
+$routes->post('/action/edit-data-project-material-purchase/(:num)', 'ActionController::project_material_purchase_edit/$1', ['filter' => 'login']);
+$routes->post('/action/delete-project-material-purchase/(:num)', 'ActionController::project_material_purchase_delete/$1', ['filter' => 'login']);
+
+$routes->post('/action/add-data-project-material-usage/(:num)', 'ActionController::project_material_usage_add/$1', ['filter' => 'login']);
+$routes->post('/action/edit-data-project-material-usage/(:num)', 'ActionController::project_material_usage_edit/$1', ['filter' => 'login']);
+$routes->post('/action/delete-project-material-usage/(:num)', 'ActionController::project_material_usage_delete/$1', ['filter' => 'login']);
+
+$routes->post('/action/add-data-project-payroll/(:num)', 'ActionController::project_payroll_add/$1', ['filter' => 'login']);
+$routes->post('/action/edit-data-project-payroll/(:num)', 'ActionController::project_payroll_edit/$1', ['filter' => 'login']);
+$routes->post('/action/delete-project-payroll/(:num)', 'ActionController::project_payroll_delete/$1', ['filter' => 'login']);
+
 $routes->post('/action/add-data-template-footer', 'ActionController::template_footer_add', ['filter' => 'login']); 
 $routes->post('/action/edit-data-template-footer/(:num)', 'ActionController::template_footer_edit/$1', ['filter' => 'login']);  
 
@@ -315,6 +345,18 @@ $routes->post('/message/edit-finish-delivery/(:num)', 'MessageController::projec
 
 $routes->post('/message/add-project-accounting/(:num)/(:num)', 'MessageController::project_accounting_add/$1/$2', ['filter' => 'login']);   
 $routes->post('/message/edit-project-accounting/(:num)/(:num)', 'MessageController::project_accounting_edit/$1/$2', ['filter' => 'login']);   
+
+$routes->post('/message/add-project-opname/(:num)', 'MessageController::project_opname_add/$1', ['filter' => 'login']);
+$routes->post('/message/edit-project-opname/(:num)', 'MessageController::project_opname_edit/$1', ['filter' => 'login']);
+
+$routes->post('/message/add-project-material-purchase/(:num)', 'MessageController::project_material_purchase_add/$1', ['filter' => 'login']);
+$routes->post('/message/edit-project-material-purchase/(:num)', 'MessageController::project_material_purchase_edit/$1', ['filter' => 'login']);
+
+$routes->post('/message/add-project-material-usage/(:num)', 'MessageController::project_material_usage_add/$1', ['filter' => 'login']);
+$routes->post('/message/edit-project-material-usage/(:num)', 'MessageController::project_material_usage_edit/$1', ['filter' => 'login']);
+
+$routes->post('/message/add-project-payroll/(:num)', 'MessageController::project_payroll_add/$1', ['filter' => 'login']);
+$routes->post('/message/edit-project-payroll/(:num)', 'MessageController::project_payroll_edit/$1', ['filter' => 'login']);
 
 $routes->post('/message/add-delivery-invoice/(:num)', 'MessageController::delivery_add/$1/invoice', ['filter' => 'login']);  
 $routes->post('/message/edit-delivery-invoice/(:num)', 'MessageController::delivery_edit/$1/invoice', ['filter' => 'login']);  

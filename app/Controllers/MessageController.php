@@ -1501,6 +1501,66 @@ class MessageController extends BaseController
             return $this->response->setBody(view('app/project/accounting/edit_modal.php',$data)); 
         }
     } 
+
+    public function project_opname_add($id)
+    {
+        $data['project_id'] = (int) $id;
+        return $this->response->setBody(view('app/project/opname/form_opname.php', $data));
+    }
+
+    public function project_opname_edit($id)
+    {
+        $models = new \App\Models\ProjectOpnameModel();
+        $opname = $models->get_opname($id);
+        $data['opname'] = $opname;
+        $data['project_id'] = $opname ? (int) $opname->header->ProjectId : 0;
+        return $this->response->setBody(view('app/project/opname/form_opname.php', $data));
+    }
+
+    public function project_material_purchase_add($id)
+    {
+        $data['project_id'] = (int) $id;
+        return $this->response->setBody(view('app/project/material/form_purchase.php', $data));
+    }
+
+    public function project_material_purchase_edit($id)
+    {
+        $models = new \App\Models\ProjectMaterialModel();
+        $purchase = $models->get_purchase($id);
+        $data['purchase'] = $purchase;
+        $data['project_id'] = $purchase ? (int) $purchase->header->ProjectId : 0;
+        return $this->response->setBody(view('app/project/material/form_purchase.php', $data));
+    }
+
+    public function project_material_usage_add($id)
+    {
+        $data['project_id'] = (int) $id;
+        return $this->response->setBody(view('app/project/material/form_usage.php', $data));
+    }
+
+    public function project_material_usage_edit($id)
+    {
+        $models = new \App\Models\ProjectMaterialModel();
+        $usage = $models->get_usage($id);
+        $data['usage'] = $usage;
+        $data['project_id'] = $usage ? (int) $usage->ProjectId : 0;
+        return $this->response->setBody(view('app/project/material/form_usage.php', $data));
+    }
+
+    public function project_payroll_add($id)
+    {
+        $data['project_id'] = (int) $id;
+        return $this->response->setBody(view('app/project/gaji/form_payroll.php', $data));
+    }
+
+    public function project_payroll_edit($id)
+    {
+        $models = new \App\Models\ProjectPayrollModel();
+        $payroll = $models->get_payroll($id);
+        $data['payroll'] = $payroll;
+        $data['project_id'] = $payroll ? (int) $payroll->header->ProjectId : 0;
+        return $this->response->setBody(view('app/project/gaji/form_payroll.php', $data));
+    }
     public function delivery_add($id,$type){
         $models = new ProjectModel();
         $modelscustomer = new CustomerModel(); 

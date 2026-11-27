@@ -186,7 +186,7 @@ class AdminController extends BaseController
             'kategori' => $project->get()->getResult(),
             'admin' => $modelsuser->get()->getResult()
         ]; 
-        return view('app/project/index', $data); 
+        return view('app/02_sales/project/index', $data); 
     }
 
     public function project()
