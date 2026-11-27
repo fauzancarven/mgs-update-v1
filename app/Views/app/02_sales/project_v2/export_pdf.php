@@ -47,11 +47,22 @@
             padding-left: 6px;
             margin: 12px 0 6px 0;
             text-transform: uppercase;
+            page-break-after: avoid;
+            break-after: avoid;
         }
         table.data-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 8px;
+        }
+        table.data-table thead {
+            display: table-header-group;
+        }
+        table.data-table tfoot {
+            display: table-row-group;
+        }
+        table.data-table tr {
+            page-break-inside: avoid;
         }
         table.data-table th {
             background-color: #1b365d;

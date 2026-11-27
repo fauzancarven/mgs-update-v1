@@ -4,8 +4,7 @@ namespace App\Controllers;
 
 use App\Models\ProjectKeuanganModel;
 use Config\Services;
-use Dompdf\Dompdf;
-use Dompdf\Options; 
+use Mpdf\Mpdf; 
 
 use App\Controllers\BaseController;
 use CodeIgniter\HTTP\ResponseInterface;
@@ -201,18 +200,23 @@ class ProjectKeuanganController extends BaseController
 
         $html = view('app/02_sales/project_v2/export_pdf', $data);
 
-        $options = new Options();
-        $options->set('isRemoteEnabled', true);
-        $dompdf = new Dompdf($options);
-        $dompdf->setPaper('A4', 'portrait');
-        $dompdf->loadHtml($html);
-        $dompdf->render();
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'margin_left' => 12,
+            'margin_right' => 12,
+            'margin_top' => 14,
+            'margin_bottom' => 14,
+            'tempDir' => WRITEPATH . 'cache',
+        ]);
+        $mpdf->SetTitle('Laporan Keuangan - ' . ($data['project']->ProjectName ?? 'Project'));
+        $mpdf->WriteHTML($html);
 
         $code = preg_replace('/[^A-Za-z0-9_-]/', '_', (string) ($data['project']->ProjectCode ?? 'PRJ'));
         $name = preg_replace('/[^A-Za-z0-9_-]/', '_', (string) ($data['project']->ProjectName ?? 'Project'));
         $filename = 'Laporan_Keuangan_' . $code . '_' . $name . '.pdf';
 
-        $dompdf->stream($filename, ['Attachment' => false]);
+        $mpdf->Output($filename, 'I');
         exit;
     }
 }

@@ -15,6 +15,8 @@ $routes->post('/api/agentai/ask', 'AiagentController::ask');
 $routes->get('/users/view', 'AdminController::profile', ['filter' => 'login']); 
 
 $routes->get('/admin', 'AdminController::index', ['filter' => 'login']);
+// Di app/Config/Routes.php: tambahkan baris ini tepat di bawah route '/admin'.
+$routes->get('/admin/dashboard/data', 'AdminController::dashboard_data', ['filter' => 'login']);
 $routes->get('/admin/account', 'AdminController::account', ['filter' => 'login']);
 $routes->get('/admin/project', 'AdminController::project', ['filter' => 'login']);
 $routes->get('/admin/store', 'AdminController::store', ['filter' => 'login']);

@@ -67,6 +67,8 @@ class AdminController extends BaseController
         ];  
         return view('app/template/error', $data);
     }
+   // Di app/Controllers/AdminController.php: GANTI method index() lama dengan dua method ini.
+
     public function index()
     {   
       
@@ -76,8 +78,33 @@ class AdminController extends BaseController
             'title' => 'Dashboard',
             'menu' => "", 
         ];  
+        try {
+            $dash = new \App\Models\DashboardModel();
+            $data['periode']    = $dash->periode('yearly');
+            $data['master']     = $dash->master();
+            $data['penawaran']  = $dash->penawaranAktif();
+            $data['penjualan']  = $dash->penjualanAktif();
+            $data['pengiriman'] = $dash->jadwalPengiriman();
+            $data['sisa']       = $dash->sisaPembayaran();
+            $data['piutang']    = $dash->totalPiutang();
+        } catch (\Throwable $e) {
+            log_message('error', 'Dashboard: ' . $e->getMessage());
+            $data['error'] = 'Data dashboard gagal dimuat.';
+        }
         return view('app/01_dashboard/index', $data);
         
+    }
+
+    /** Data grafik dan ringkasan dashboard menurut periode (JSON). */
+    public function dashboard_data()
+    {
+        $p = (string) $this->request->getGet('periode');
+        try {
+            return $this->response->setJSON(['status' => true] + (new \App\Models\DashboardModel())->periode($p));
+        } catch (\Throwable $e) {
+            log_message('error', 'Dashboard data: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON(['status' => false, 'message' => 'Data gagal dimuat.']);
+        }
     }
 
     public function profile($id = null)
