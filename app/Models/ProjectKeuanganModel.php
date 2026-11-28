@@ -10,13 +10,22 @@ class ProjectKeuanganModel extends Model
     protected $table = 'project_keuangan';
     protected $primaryKey = 'ProjectId';
 
-    public function get_project_list($search = '', $page = 1, $perPage = 10)
+    public function get_project_list($search = '', $page = 1, $perPage = 10, $status = '')
     {
         $page = max(1, (int) $page);
         $offset = ($page - 1) * $perPage;
 
+        // Ringkasan per baris daftar: modal, pengeluaran, dan rata-rata progres lapangan.
         $builder = $this->db->table('project_keuangan p')
-            ->select('p.*');
+            ->select('p.*'
+                . ", (SELECT COALESCE(SUM(m.MutasiAmount), 0) FROM project_modal_transfer m WHERE m.ProjectId = p.ProjectId AND m.MutasiType = 'Modal') AS TotalModal"
+                . ', (SELECT COALESCE(SUM(e.ExpenseAmount), 0) FROM project_expense e WHERE e.ProjectId = p.ProjectId) AS TotalExpense'
+                . ', COALESCE((SELECT CASE WHEN o.ContractQty > 0 THEN LEAST(100, o.TotalProgress / o.ContractQty * 100) ELSE NULL END FROM project_keu_opname o WHERE o.ProjectId = p.ProjectId ORDER BY o.OpnameNo DESC, o.OpnameId DESC LIMIT 1), (SELECT COALESCE(AVG(g.ProgressPct), 0) FROM project_progress g WHERE g.ProjectId = p.ProjectId)) AS AvgProgress',
+                false);
+
+        if ($status !== '') {
+            $builder->where('p.ProjectStatus', $status);
+        }
 
         if ($search !== '') {
             $builder->groupStart()
@@ -97,6 +106,9 @@ class ProjectKeuanganModel extends Model
         if (!empty($expIds)) {
             $ids = array_column($expIds, 'ExpenseId');
             $this->db->table('project_expense_detail')->whereIn('ExpenseId', $ids)->delete();
+        }
+        foreach ($this->db->table('project_keu_opname')->select('OpnameId')->where('ProjectId', $project_id)->get()->getResultArray() as $o) {
+            $this->delete_opname($o['OpnameId']);
         }
         $this->db->table('project_progress')->where('ProjectId', $project_id)->delete();
         $this->db->table('project_expense')->where('ProjectId', $project_id)->delete();
@@ -301,7 +313,8 @@ class ProjectKeuanganModel extends Model
             'operasional' => $operasionalList,
             'pekerja' => $pekerjaList,
             'progress' => $progressList,
-            'avg_progress' => $avgProgress,
+            'avg_progress' => $this->opname_effective_progress($project_id, $avgProgress),
+            'opnames' => $this->get_opname_list($project_id),
         ];
     }
 
@@ -511,6 +524,242 @@ class ProjectKeuanganModel extends Model
     public function delete_progress($id)
     {
         $this->db->table('project_progress')->where('ProgressId', (int) $id)->delete();
+        return ['status' => true];
+    }
+
+    // ======================= OPNAME PEKERJAAN =======================
+
+    private function opname_effective_progress($project_id, $fallback)
+    {
+        $o = $this->db->table('project_keu_opname')
+            ->where('ProjectId', (int) $project_id)
+            ->orderBy('OpnameNo', 'DESC')->orderBy('OpnameId', 'DESC')
+            ->get(1)->getRowArray();
+        if ($o && (float) $o['ContractQty'] > 0) {
+            return round(min(100, (float) $o['TotalProgress'] / (float) $o['ContractQty'] * 100), 1);
+        }
+        return $fallback;
+    }
+
+    /** Daftar opname project beserta bidang & foto (urut Opname 1,2,...). */
+    public function get_opname_list($project_id)
+    {
+        $rows = $this->db->table('project_keu_opname')
+            ->where('ProjectId', (int) $project_id)
+            ->orderBy('OpnameNo', 'ASC')->orderBy('OpnameId', 'ASC')
+            ->get()->getResultArray();
+        if (empty($rows)) {
+            return [];
+        }
+        $ids = array_column($rows, 'OpnameId');
+        $items = $this->db->table('project_keu_opname_item')->whereIn('OpnameId', $ids)
+            ->orderBy('ItemOrder', 'ASC')->orderBy('ItemId', 'ASC')->get()->getResultArray();
+        $photos = $this->db->table('project_keu_opname_photo')->whereIn('OpnameId', $ids)
+            ->orderBy('PhotoId', 'ASC')->get()->getResultArray();
+        $itemsBy = [];
+        foreach ($items as $it) {
+            $itemsBy[$it['OpnameId']][] = $it;
+        }
+        $photosBy = [];
+        foreach ($photos as $ph) {
+            $photosBy[$ph['OpnameId']][] = $ph;
+        }
+        $prevProgress = 0.0;
+        foreach ($rows as &$r) {
+            $r['items'] = $itemsBy[$r['OpnameId']] ?? [];
+            $r['photos'] = $photosBy[$r['OpnameId']] ?? [];
+            $cq = (float) $r['ContractQty'];
+            $r['ProgressPct'] = $cq > 0 ? round(min(100, (float) $r['TotalProgress'] / $cq * 100), 2) : 0;
+            $r['PrevProgress'] = $prevProgress;
+            $r['ThisPeriod'] = max(0, (float) $r['TotalProgress'] - $prevProgress);
+            $r['ThisValue'] = round($r['ThisPeriod'] * (float) $r['UnitPrice'], 2);
+            $r['CumValue'] = round((float) $r['TotalProgress'] * (float) $r['UnitPrice'], 2);
+            $prevProgress = (float) $r['TotalProgress'];
+        }
+        unset($r);
+        return $rows;
+    }
+
+    public function get_opname($opname_id)
+    {
+        $o = $this->db->table('project_keu_opname')->where('OpnameId', (int) $opname_id)->get()->getRowArray();
+        if (!$o) {
+            return null;
+        }
+        foreach ($this->get_opname_list($o['ProjectId']) as $r) {
+            if ((int) $r['OpnameId'] === (int) $o['OpnameId']) {
+                return $r;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Simpan opname + seluruh bidang dalam satu kali kirim.
+     * $data['items'] = JSON array of [ItemId?, GroupName, ItemName, Length, Height, Stage1Done, Stage2Done, Remark]
+     */
+    public function save_opname($project_id, $data)
+    {
+        helper('auth');
+        $project_id = (int) $project_id;
+        $id = (int) ($data['OpnameId'] ?? 0);
+        $w1 = min(100, max(0, (float) ($data['Stage1Weight'] ?? 80)));
+        $w2 = min(100, max(0, (float) ($data['Stage2Weight'] ?? (100 - $w1))));
+        if (abs($w1 + $w2 - 100) > 0.01) {
+            return ['status' => false, 'message' => 'Total bobot tahap harus 100%.'];
+        }
+        $title = trim((string) ($data['OpnameTitle'] ?? ''));
+        if ($title === '') {
+            return ['status' => false, 'message' => 'Judul pekerjaan opname wajib diisi.'];
+        }
+        $payload = [
+            'ProjectId' => $project_id,
+            'OpnameDate' => !empty($data['OpnameDate']) ? $data['OpnameDate'] : date('Y-m-d'),
+            'OpnameTitle' => $title,
+            'PeriodeLabel' => trim((string) ($data['PeriodeLabel'] ?? '')),
+            'UnitName' => trim((string) ($data['UnitName'] ?? 'm2')) ?: 'm2',
+            'ContractQty' => max(0, (float) ($data['ContractQty'] ?? 0)),
+            'UnitPrice' => max(0, (float) ($data['UnitPrice'] ?? 0)),
+            'Stage1Name' => trim((string) ($data['Stage1Name'] ?? 'Pasang Bata')) ?: 'Tahap 1',
+            'Stage1Weight' => $w1,
+            'Stage2Name' => trim((string) ($data['Stage2Name'] ?? 'Finishing')) ?: 'Tahap 2',
+            'Stage2Weight' => $w2,
+            'PelaksanaName' => trim((string) ($data['PelaksanaName'] ?? '')),
+            'PengawasName' => trim((string) ($data['PengawasName'] ?? '')),
+            'PemberiTugasName' => trim((string) ($data['PemberiTugasName'] ?? '')),
+            'OpnameNote' => trim((string) ($data['OpnameNote'] ?? '')),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+
+        $items = $data['items'] ?? [];
+        if (is_string($items)) {
+            $items = json_decode($items, true) ?: [];
+        }
+
+        $this->db->transStart();
+        if ($id > 0) {
+            $this->db->table('project_keu_opname')->where('OpnameId', $id)->update($payload);
+        } else {
+            $max = $this->db->table('project_keu_opname')->selectMax('OpnameNo', 'm')
+                ->where('ProjectId', $project_id)->get()->getRowArray();
+            $payload['OpnameNo'] = (int) ($max['m'] ?? 0) + 1;
+            $payload['created_user'] = function_exists('user_id') && user_id() ? (int) user_id() : 0;
+            $payload['created_at'] = date('Y-m-d H:i:s');
+            $this->db->table('project_keu_opname')->insert($payload);
+            $id = (int) $this->db->insertID();
+        }
+
+        $keep = [];
+        $order = 0;
+        $totalVol = 0.0;
+        $totalProg = 0.0;
+        foreach ($items as $it) {
+            $name = trim((string) ($it['ItemName'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $len = max(0, (float) ($it['Length'] ?? 0));
+            $hei = max(0, (float) ($it['Height'] ?? 0));
+            $vol = round($len * $hei, 3);
+            $s1 = !empty($it['Stage1Done']) ? 1 : 0;
+            $s2 = !empty($it['Stage2Done']) ? 1 : 0;
+            $prog = round($vol * (($s1 ? $w1 : 0) + ($s2 ? $w2 : 0)) / 100, 3);
+            $row = [
+                'OpnameId' => $id,
+                'ItemOrder' => ++$order,
+                'GroupName' => trim((string) ($it['GroupName'] ?? '')),
+                'ItemName' => $name,
+                'Length' => $len,
+                'Height' => $hei,
+                'Volume' => $vol,
+                'Stage1Done' => $s1,
+                'Stage2Done' => $s2,
+                'ProgressQty' => $prog,
+                'Remark' => trim((string) ($it['Remark'] ?? '')),
+            ];
+            $iid = (int) ($it['ItemId'] ?? 0);
+            $exists = $iid > 0 && $this->db->table('project_keu_opname_item')
+                ->where('ItemId', $iid)->where('OpnameId', $id)->countAllResults() > 0;
+            if ($exists) {
+                $this->db->table('project_keu_opname_item')->where('ItemId', $iid)->update($row);
+            } else {
+                $this->db->table('project_keu_opname_item')->insert($row);
+                $iid = (int) $this->db->insertID();
+            }
+            $keep[] = $iid;
+            $totalVol += $vol;
+            $totalProg += $prog;
+        }
+
+        // bidang yang dihapus dari form: hapus beserta fotonya
+        $old = $this->db->table('project_keu_opname_item')->select('ItemId')->where('OpnameId', $id)->get()->getResultArray();
+        foreach ($old as $o) {
+            if (!in_array((int) $o['ItemId'], $keep, true)) {
+                $this->delete_opname_photos(['ItemId' => (int) $o['ItemId']]);
+                $this->db->table('project_keu_opname_item')->where('ItemId', (int) $o['ItemId'])->delete();
+            }
+        }
+
+        $this->db->table('project_keu_opname')->where('OpnameId', $id)->update([
+            'TotalVolume' => round($totalVol, 3),
+            'TotalProgress' => round($totalProg, 3),
+        ]);
+        $this->db->transComplete();
+
+        return ['status' => $this->db->transStatus() !== false, 'OpnameId' => $id];
+    }
+
+    private function delete_opname_photos(array $where)
+    {
+        $rows = $this->db->table('project_keu_opname_photo')->where($where)->get()->getResultArray();
+        foreach ($rows as $r) {
+            $f = FCPATH . $r['FilePath'];
+            if (is_file($f)) {
+                @unlink($f);
+            }
+        }
+        $this->db->table('project_keu_opname_photo')->where($where)->delete();
+    }
+
+    public function delete_opname($id)
+    {
+        $id = (int) $id;
+        $this->delete_opname_photos(['OpnameId' => $id]);
+        $this->db->table('project_keu_opname_item')->where('OpnameId', $id)->delete();
+        $this->db->table('project_keu_opname')->where('OpnameId', $id)->delete();
+        return ['status' => true];
+    }
+
+    /** Bidang dari opname sebelumnya (tanpa foto) untuk disalin ke form opname baru. */
+    public function previous_opname_items($project_id, $before_no)
+    {
+        $prev = $this->db->table('project_keu_opname')
+            ->where('ProjectId', (int) $project_id)->where('OpnameNo <', (int) $before_no)
+            ->orderBy('OpnameNo', 'DESC')->get(1)->getRowArray();
+        if (!$prev) {
+            return ['status' => false, 'message' => 'Belum ada opname sebelumnya.'];
+        }
+        return ['status' => true, 'items' => $this->db->table('project_keu_opname_item')
+            ->where('OpnameId', $prev['OpnameId'])->orderBy('ItemOrder')->get()->getResultArray()];
+    }
+
+    public function add_opname_photo($opname_id, $item_id, $caption, $path)
+    {
+        helper('auth');
+        $this->db->table('project_keu_opname_photo')->insert([
+            'OpnameId' => (int) $opname_id,
+            'ItemId' => $item_id ? (int) $item_id : null,
+            'Caption' => trim((string) $caption),
+            'FilePath' => $path,
+            'created_user' => function_exists('user_id') && user_id() ? (int) user_id() : 0,
+            'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        return ['status' => true, 'PhotoId' => (int) $this->db->insertID()];
+    }
+
+    public function delete_opname_photo($id)
+    {
+        $this->delete_opname_photos(['PhotoId' => (int) $id]);
         return ['status' => true];
     }
 }

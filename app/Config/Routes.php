@@ -42,7 +42,14 @@ $routes->post('/project-v2/expense/save/(:num)', 'ProjectKeuanganController::sav
 $routes->post('/project-v2/expense/delete/(:num)', 'ProjectKeuanganController::delete_expense/$1', ['filter' => 'login']);
 $routes->post('/project-v2/progress/save/(:num)', 'ProjectKeuanganController::save_progress/$1', ['filter' => 'login']);
 $routes->post('/project-v2/progress/delete/(:num)', 'ProjectKeuanganController::delete_progress/$1', ['filter' => 'login']);
+$routes->post('/project-v2/opname/save/(:num)', 'ProjectKeuanganController::save_opname/$1', ['filter' => 'login']);
+$routes->post('/project-v2/opname/delete/(:num)', 'ProjectKeuanganController::delete_opname/$1', ['filter' => 'login']);
+$routes->post('/project-v2/opname/prev-items/(:num)/(:num)', 'ProjectKeuanganController::opname_prev_items/$1/$2', ['filter' => 'login']);
+$routes->post('/project-v2/opname/photo/upload/(:num)', 'ProjectKeuanganController::upload_opname_photo/$1', ['filter' => 'login']);
+$routes->post('/project-v2/opname/photo/delete/(:num)', 'ProjectKeuanganController::delete_opname_photo/$1', ['filter' => 'login']);
+$routes->get('/project-v2/opname/pdf/(:num)', 'ProjectKeuanganController::opname_pdf/$1', ['filter' => 'login']);
 $routes->get('/project-v2/export-pdf/(:num)', 'ProjectKeuanganController::export_pdf/$1', ['filter' => 'login']);
+
 $routes->get('/admin/sales/survey', 'AdminController::survey', ['filter' => 'login']);
 $routes->get('/admin/sales/sample', 'AdminController::sample', ['filter' => 'login']);
 $routes->get('/admin/sales/penawaran-new', 'AdminController::penawaran_new', ['filter' => 'login']);

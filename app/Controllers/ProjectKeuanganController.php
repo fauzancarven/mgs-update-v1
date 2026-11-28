@@ -75,7 +75,8 @@ class ProjectKeuanganController extends BaseController
         $model = new ProjectKeuanganModel();
         $search = trim((string) $request->getPost('search'));
         $page = (int) ($request->getPost('page') ?? 1);
-        return $this->response->setJSON($model->get_project_list($search, $page, 10));
+        $status = trim((string) $request->getPost('status'));
+        return $this->response->setJSON($model->get_project_list($search, $page, 10, $status));
     }
 
     public function save_project()
@@ -217,6 +218,100 @@ class ProjectKeuanganController extends BaseController
         $filename = 'Laporan_Keuangan_' . $code . '_' . $name . '.pdf';
 
         $mpdf->Output($filename, 'I');
+        exit;
+    }
+
+    // ======================= OPNAME PEKERJAAN =======================
+
+    public function save_opname($project_id)
+    {
+        $request = Services::request();
+        $model = new ProjectKeuanganModel();
+        return $this->response->setJSON($model->save_opname($project_id, $request->getPost()));
+    }
+
+    public function delete_opname($id)
+    {
+        $model = new ProjectKeuanganModel();
+        return $this->response->setJSON($model->delete_opname($id));
+    }
+
+    public function opname_prev_items($project_id, $before_no)
+    {
+        $model = new ProjectKeuanganModel();
+        return $this->response->setJSON($model->previous_opname_items($project_id, $before_no));
+    }
+
+    public function upload_opname_photo($opname_id)
+    {
+        $request = Services::request();
+        $files = $request->getFileMultiple('photos') ?: [];
+        if (empty($files)) {
+            return $this->response->setJSON(['status' => false, 'message' => 'Pilih foto terlebih dahulu.']);
+        }
+        $uploadDir = FCPATH . 'assets/uploads/project_opname';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+        $model = new ProjectKeuanganModel();
+        $itemId = (int) $request->getPost('ItemId');
+        $caption = (string) $request->getPost('Caption');
+        $saved = 0;
+        $errors = [];
+        foreach ($files as $file) {
+            if (!$file->isValid() || $file->getError() === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $ext = strtolower($file->getExtension());
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $errors[] = $file->getClientName() . ': format harus JPG, PNG atau WEBP.';
+                continue;
+            }
+            if ($file->getSizeByUnit('mb') > 10) {
+                $errors[] = $file->getClientName() . ': maksimal 10MB.';
+                continue;
+            }
+            $newName = $file->getRandomName();
+            $file->move($uploadDir, $newName);
+            $model->add_opname_photo($opname_id, $itemId, $caption, 'assets/uploads/project_opname/' . $newName);
+            $saved++;
+        }
+        return $this->response->setJSON([
+            'status' => $saved > 0,
+            'saved' => $saved,
+            'message' => $saved > 0 ? '' : (implode(' ', $errors) ?: 'Foto tidak valid.'),
+        ]);
+    }
+
+    public function delete_opname_photo($id)
+    {
+        $model = new ProjectKeuanganModel();
+        return $this->response->setJSON($model->delete_opname_photo($id));
+    }
+
+    public function opname_pdf($opname_id)
+    {
+        $model = new ProjectKeuanganModel();
+        $op = $model->get_opname($opname_id);
+        if (!$op) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Opname tidak ditemukan.');
+        }
+        $detail = $model->get_project_detail_data($op['ProjectId']);
+        $html = view('app/02_sales/project_v2/opname_pdf', ['op' => $op, 'project' => $detail['project'] ?? null]);
+
+        $mpdf = new Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4',
+            'margin_left' => 15,
+            'margin_right' => 15,
+            'margin_top' => 14,
+            'margin_bottom' => 14,
+            'tempDir' => WRITEPATH . 'cache',
+        ]);
+        $mpdf->SetTitle('Laporan Opname ' . $op['OpnameNo'] . ' - ' . ($detail['project']->ProjectName ?? ''));
+        $mpdf->WriteHTML($html);
+        $name = preg_replace('/[^A-Za-z0-9_-]/', '_', (string) ($detail['project']->ProjectName ?? 'Project'));
+        $mpdf->Output('Laporan_Opname_' . $op['OpnameNo'] . '_' . $name . '.pdf', 'I');
         exit;
     }
 }
